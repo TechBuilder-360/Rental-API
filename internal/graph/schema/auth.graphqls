@@ -1,0 +1,62 @@
+type User {
+  id: UUID!
+  email: String!
+  first_name: String!
+  last_name: String!
+  active: Boolean!
+  created_at: Time!
+}
+
+type AuthPayload {
+  "Short-lived JWT. Send as `Authorization: Bearer <access_token>`."
+  access_token: String!
+  access_token_expires_at: Time!
+  "Long-lived, single-use token. Exchange it with `refresh_token` for a new pair."
+  refresh_token: String!
+  refresh_token_expires_at: Time!
+  token_type: String!
+  user: User!
+}
+
+type LoginVerifyOTP {
+  message: String!
+  expires_in_seconds: Int!
+   authentication_token: String!
+}
+
+input SignUpInput {
+  email: String!
+  first_name: String!
+  last_name: String!
+}
+
+input LoginInput {
+  email: String!
+}
+
+input VerifyEmailOTPInput {
+  authentication_token: String!
+  otp: String!
+}
+
+extend type Query {
+  "The authenticated user."
+   me: User! @auth
+}
+
+type Mutation {
+  "Register with email and password."
+  sign_up(input: SignUpInput!): LoginVerifyOTP!
+
+  "Verify email and password credentials, then dispatch a 6-digit OTP to the user's email."
+  login(input: LoginInput!): LoginVerifyOTP!
+
+  "Exchange the emailed OTP code for an authenticated session with access and refresh tokens."
+  verify_email_otp(input: VerifyEmailOTPInput!): AuthPayload!
+
+  "Rotate a refresh token: returns a new access token and a new refresh token."
+  refresh_token(refresh_token: String!): AuthPayload!
+
+  "Revoke the current session."
+  logout: Boolean! @auth
+}

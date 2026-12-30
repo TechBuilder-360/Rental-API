@@ -2,58 +2,103 @@ package main
 
 import (
 	"context"
+	"fmt"
+	"net/http"
+	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
+	"github.com/gin-gonic/gin"
+	"github.com/samber/do/v2"
+
+	"github.com/TechBuilder-360/Rental-API/cmd/api/route"
 	"github.com/TechBuilder-360/Rental-API/cmd/api/runtime"
-	"github.com/TechBuilder-360/Rental-API/internal/cache"
+	"github.com/TechBuilder-360/Rental-API/ent"
+	redis "github.com/TechBuilder-360/Rental-API/internal/cache"
 	"github.com/TechBuilder-360/Rental-API/internal/config"
-	"github.com/TechBuilder-360/Rental-API/internal/database"
-	"github.com/TechBuilder-360/Rental-API/pkg/logger"
+	"github.com/TechBuilder-360/Rental-API/middlewares"
+	log "github.com/sirupsen/logrus"
 )
 
+func initLog() *log.Logger {
+	l := log.New()
+	l.SetFormatter(&log.JSONFormatter{})
+	l.SetOutput(os.Stdout)
+	l.SetLevel(log.InfoLevel)
+
+	return l
+}
+
 func main() {
-	cfg := config.Load()
-	log := logger.New(cfg.Logger.Level, cfg.Logger.Pretty, cfg.App.Name)
+	l := initLog()
+	config.LoadBaseConfiguration()
+	cfg := config.Instance
 
-	log.Info().
-		Str("env", cfg.App.Env).
-		Int("port", cfg.App.Port).
-		Msg("starting API server")
+	l.WithField("env", cfg.Environment).
+		WithField("port", cfg.Port).
+		Info("starting API server")
 
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-	defer stop()
+	// initialize Runtime Dependency
+	runtime.InitializeDI()
 
-	// 1. Initialize PostgreSQL (Ent)
-	dbClient, err := database.NewPostgresClient(ctx, cfg.Postgres, log)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to initialize PostgreSQL")
+	defer runtime.GetInjector().Shutdown()
+
+	// register providers
+	runtime.Register(runtime.GetInjector())
+
+	// close database
+	db := do.MustInvoke[*ent.Client](runtime.GetInjector())
+	defer db.Close()
+
+	// close redis database
+	rdb := do.MustInvoke[*redis.Client](runtime.GetInjector())
+	defer rdb.Close()
+
+	// start server
+	engine := do.MustInvoke[*gin.Engine](runtime.GetInjector())
+	srv := &http.Server{
+		Addr:    fmt.Sprintf(":%s", cfg.Port),
+		Handler: engine,
 	}
-	defer func() {
-		if err := dbClient.Close(); err != nil {
-			log.Error().Err(err).Msg("error closing PostgreSQL client")
+
+	// initialaze Middlewares
+	middlewares.InitializeMiddleWares(runtime.GetInjector())
+
+	// initialize routes
+	route.InitializeRoutes(engine)
+
+	// Start server in goroutine
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatalf("listen: %s\n", err)
 		}
 	}()
 
-	// 2. Initialize Redis
-	redisClient, err := cache.NewRedisClient(ctx, cfg.Redis, log)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to initialize Redis")
-	}
-	defer func() {
-		if err := redisClient.Close(); err != nil {
-			log.Error().Err(err).Msg("error closing Redis client")
-		}
-	}()
+	l.Info("Server started")
 
-	// 3. Initialize Temporal Runtime
-	temporalRuntime, err := runtime.SetupTemporal(cfg.Temporal, log)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to initialize Temporal runtime")
-	}
-	defer temporalRuntime.Stop()
+	// Wait for interrupt signal
+	quit := make(chan os.Signal, 1)
 
-	log.Info().Msg("all services initialized; awaiting shutdown signal")
-	<-ctx.Done()
-	log.Info().Msg("shutting down gracefully")
+	signal.Notify(
+		quit,
+		syscall.SIGINT,
+		syscall.SIGTERM,
+	)
+
+	<-quit
+
+	l.Info("Shutting down server...")
+
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		5*time.Second,
+	)
+	defer cancel()
+
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Fatal("Server forced to shutdown:", err)
+	}
+
+	l.Info("Server exiting")
 }
