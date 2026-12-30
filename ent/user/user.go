@@ -33,8 +33,6 @@ const (
 	FieldEmailVerified = "email_verified"
 	// FieldIdentityVerified holds the string denoting the identity_verified field in the database.
 	FieldIdentityVerified = "identity_verified"
-	// FieldPassword holds the string denoting the password field in the database.
-	FieldPassword = "password"
 	// FieldActive holds the string denoting the active field in the database.
 	FieldActive = "active"
 	// EdgePropertyManagers holds the string denoting the property_managers edge name in mutations.
@@ -98,7 +96,6 @@ var Columns = []string{
 	FieldEmail,
 	FieldEmailVerified,
 	FieldIdentityVerified,
-	FieldPassword,
 	FieldActive,
 }
 
@@ -129,8 +126,6 @@ var (
 	DefaultEmailVerified bool
 	// DefaultIdentityVerified holds the default value on creation for the "identity_verified" field.
 	DefaultIdentityVerified bool
-	// PasswordValidator is a validator for the "password" field. It is called by the builders before save.
-	PasswordValidator func(string) error
 	// DefaultActive holds the default value on creation for the "active" field.
 	DefaultActive bool
 	// DefaultID holds the default value on creation for the "id" field.
@@ -188,11 +183,6 @@ func ByEmailVerified(opts ...sql.OrderTermOption) OrderOption {
 // ByIdentityVerified orders the results by the identity_verified field.
 func ByIdentityVerified(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIdentityVerified, opts...).ToFunc()
-}
-
-// ByPassword orders the results by the password field.
-func ByPassword(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPassword, opts...).ToFunc()
 }
 
 // ByActive orders the results by the active field.

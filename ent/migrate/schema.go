@@ -484,7 +484,6 @@ var (
 		{Name: "email", Type: field.TypeString, Unique: true},
 		{Name: "email_verified", Type: field.TypeBool, Default: false},
 		{Name: "identity_verified", Type: field.TypeBool, Default: false},
-		{Name: "password", Type: field.TypeString},
 		{Name: "active", Type: field.TypeBool, Default: true},
 	}
 	// UsersTable holds the schema information for the "users" table.

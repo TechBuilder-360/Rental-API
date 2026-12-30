@@ -205,7 +205,6 @@ func (c *Client) SendEmail(ctx context.Context, req SendEmailRequest) (*SendEmai
 // Compile-time checks ensuring Client implements provider.Provider and email.Provider.
 var (
 	_ provider.Provider = (*Client)(nil)
-	_ email.Provider    = (*Client)(nil)
 )
 
 // ID returns the unique identifier for Postmark ("postmark").
@@ -254,4 +253,9 @@ func (c *Client) Send(ctx context.Context, msg email.Message) error {
 
 	_, err := c.SendEmail(ctx, req)
 	return err
+}
+
+// SendMail delivers an email message (implements email.Email and email.Provider interfaces).
+func (c *Client) SendMail(ctx context.Context, msg email.Message) error {
+	return c.Send(ctx, msg)
 }

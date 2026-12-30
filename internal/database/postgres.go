@@ -1,60 +1,56 @@
 package database
 
 import (
-	"context"
-	"database/sql"
 	"fmt"
+	"log"
 	"time"
 
-	"entgo.io/ent/dialect"
-	entsql "entgo.io/ent/dialect/sql"
 	_ "github.com/jackc/pgx/v5/stdlib"
-	"github.com/rs/zerolog"
+	"github.com/samber/do/v2"
 
 	"github.com/TechBuilder-360/Rental-API/ent"
 	"github.com/TechBuilder-360/Rental-API/internal/config"
+
+	_ "github.com/lib/pq"
 )
 
-// NewPostgresClient opens a PostgreSQL connection via pgx stdlib and returns an initialized Ent client.
-func NewPostgresClient(ctx context.Context, cfg config.PostgresConfig, log zerolog.Logger) (*ent.Client, error) {
-	db, err := sql.Open("pgx", cfg.DSN())
+type postgresConfig struct {
+	Host            string        `env:"DB_HOST"`
+	Port            int           `env:"DB_PORT,required"`
+	User            string        `env:"DB_USER,required"`
+	Password        string        `env:"DB_PASSWORD"`
+	DBName          string        `env:"DB_NAME,required"`
+	SSLMode         string        `env:"DB_SSL_MODE,default=disable"`
+	MaxOpenConns    int           `env:"DB_MAX_OPEN_CONNS,default=10"`
+	MaxIdleConns    int           `env:"DB_MAX_IDLE_CONNS,default=5"`
+	ConnMaxLifetime time.Duration `env:"DB_CONN_MAX_LIFETIME,default=5m"`
+}
+
+var dbInstance *ent.Client
+
+func initializeDB() {
+	conf := &postgresConfig{}
+	config.Load(conf)
+
+	uri := fmt.Sprintf("host=%s port=%d user=%s dbname=%s password=%s sslmode=%s", conf.Host, conf.Port, conf.User, conf.DBName, conf.Password, conf.SSLMode)
+	client, err := ent.Open("postgres", uri)
 	if err != nil {
-		return nil, fmt.Errorf("failed to open postgres connection: %w", err)
+		log.Panic("failed opening connection to postgres: %v", err)
 	}
 
-	db.SetMaxOpenConns(cfg.MaxOpenConns)
-	db.SetMaxIdleConns(cfg.MaxIdleConns)
-	db.SetConnMaxLifetime(cfg.ConnMaxLifetime)
+	dbInstance = client
 
-	pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
+	// hook.RegisterHooks(client)
+}
 
-	if err := db.PingContext(pingCtx); err != nil {
-		_ = db.Close()
-		return nil, fmt.Errorf("failed to ping postgres database: %w", err)
+func NewClient(i do.Injector) (*ent.Client, error) {
+	if dbInstance == nil {
+		initializeDB()
 	}
 
-	drv := entsql.OpenDB(dialect.Postgres, db)
-	client := ent.NewClient(
-		ent.Driver(drv),
-		ent.Log(func(a ... any) {
-			log.Debug().Str("component", "ent").Msg(fmt.Sprint(a...))
-		}),
-	)
+	return dbInstance, nil
+}
 
-	if cfg.AutoMigrate {
-		if err := client.Schema.Create(ctx); err != nil {
-			_ = client.Close()
-			return nil, fmt.Errorf("failed running ent auto-migration: %w", err)
-		}
-		log.Info().Msg("database schema auto-migration completed")
-	}
-
-	log.Info().
-		Str("host", cfg.Host).
-		Int("port", cfg.Port).
-		Str("db", cfg.DBName).
-		Msg("connected to PostgreSQL via Ent")
-
-	return client, nil
+func DBInstance() *ent.Client {
+	return dbInstance
 }

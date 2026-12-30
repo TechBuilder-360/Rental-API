@@ -15,35 +15,31 @@ import (
 )
 
 // SignUp is the resolver for the sign_up field.
-func (r *mutationResolver) SignUp(ctx context.Context, input model.SignUpInput) (*model.AuthPayload, error) {
-	res, err := r.Auth.SignUp(ctx, auth.SignUpInput{
+func (r *mutationResolver) SignUp(ctx context.Context, input model.SignUpInput) (*model.LoginVerifyOtp, error) {
+	res, err := r.Services.Auth.SignUp(ctx, auth.SignUpInput{
 		Email:     input.Email,
-		Password:  input.Password,
 		FirstName: input.FirstName,
 		LastName:  input.LastName,
 	})
 	if err != nil {
 		return nil, r.toGQLError(ctx, err)
 	}
-	return toAuthPayload(res), nil
+	return toLoginOtpPayload(res), nil
 }
 
 // Login is the resolver for the login field.
-func (r *mutationResolver) Login(ctx context.Context, input model.LoginInput) (*model.LoginPayload, error) {
-	res, err := r.Auth.Login(ctx, input.Email, input.Password)
+func (r *mutationResolver) Login(ctx context.Context, input model.LoginInput) (*model.LoginVerifyOtp, error) {
+	res, err := r.Services.Auth.Login(ctx, input.Email)
 	if err != nil {
 		return nil, r.toGQLError(ctx, err)
 	}
-	return &model.LoginPayload{
-		Success:          true,
-		Message:          res.Message,
-		ExpiresInSeconds: res.ExpiresInSeconds,
-	}, nil
+
+	return toLoginOtpPayload(res), nil
 }
 
 // VerifyEmailOtp is the resolver for the verify_email_otp field.
 func (r *mutationResolver) VerifyEmailOtp(ctx context.Context, input model.VerifyEmailOTPInput) (*model.AuthPayload, error) {
-	res, err := r.Auth.VerifyEmailOTP(ctx, input.Email, input.Code)
+	res, err := r.Services.Auth.VerifyEmailOTP(ctx, input.AuthenticationToken, input.Otp)
 	if err != nil {
 		return nil, r.toGQLError(ctx, err)
 	}
@@ -52,7 +48,7 @@ func (r *mutationResolver) VerifyEmailOtp(ctx context.Context, input model.Verif
 
 // RefreshToken is the resolver for the refresh_token field.
 func (r *mutationResolver) RefreshToken(ctx context.Context, refreshToken string) (*model.AuthPayload, error) {
-	res, err := r.Auth.Refresh(ctx, refreshToken)
+	res, err := r.Services.Auth.Refresh(ctx, refreshToken)
 	if err != nil {
 		return nil, r.toGQLError(ctx, err)
 	}
@@ -61,7 +57,7 @@ func (r *mutationResolver) RefreshToken(ctx context.Context, refreshToken string
 
 // Logout is the resolver for the logout field.
 func (r *mutationResolver) Logout(ctx context.Context) (bool, error) {
-	if err := r.Auth.Logout(ctx); err != nil {
+	if err := r.Services.Auth.Logout(ctx); err != nil {
 		return false, r.toGQLError(ctx, err)
 	}
 	return true, nil
@@ -69,7 +65,7 @@ func (r *mutationResolver) Logout(ctx context.Context) (bool, error) {
 
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*ent.User, error) {
-	u, err := r.Auth.CurrentUser(ctx)
+	u, err := r.Services.Auth.CurrentUser(ctx)
 	if err != nil {
 		return nil, r.toGQLError(ctx, err)
 	}

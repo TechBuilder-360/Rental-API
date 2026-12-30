@@ -2,129 +2,103 @@ package main
 
 import (
 	"context"
+	"fmt"
+	"net/http"
+	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
-	"github.com/TechBuilder-360/Rental-API/cmd/api/runtime/temporal"
-	"github.com/TechBuilder-360/Rental-API/cmd/migration/seeders"
-	"github.com/TechBuilder-360/Rental-API/internal/auth"
-	"github.com/TechBuilder-360/Rental-API/internal/cache"
+	"github.com/gin-gonic/gin"
+	"github.com/samber/do/v2"
+
+	"github.com/TechBuilder-360/Rental-API/cmd/api/route"
+	"github.com/TechBuilder-360/Rental-API/cmd/api/runtime"
+	"github.com/TechBuilder-360/Rental-API/ent"
+	redis "github.com/TechBuilder-360/Rental-API/internal/cache"
 	"github.com/TechBuilder-360/Rental-API/internal/config"
-	"github.com/TechBuilder-360/Rental-API/internal/database"
-	"github.com/TechBuilder-360/Rental-API/internal/email"
-	"github.com/TechBuilder-360/Rental-API/internal/graph/resolver"
-	"github.com/TechBuilder-360/Rental-API/internal/server"
-	"github.com/TechBuilder-360/Rental-API/pkg/logger"
+	"github.com/TechBuilder-360/Rental-API/middlewares"
+	log "github.com/sirupsen/logrus"
 )
 
+func initLog() *log.Logger {
+	l := log.New()
+	l.SetFormatter(&log.JSONFormatter{})
+	l.SetOutput(os.Stdout)
+	l.SetLevel(log.InfoLevel)
+
+	return l
+}
+
 func main() {
-	cfg := config.Load()
-	log := logger.New(cfg.Logger.Level, cfg.Logger.Pretty, cfg.App.Name)
+	l := initLog()
+	config.LoadBaseConfiguration()
+	cfg := config.Instance
 
-	log.Info().
-		Str("env", cfg.App.Env).
-		Int("port", cfg.App.Port).
-		Msg("starting API server")
+	l.WithField("env", cfg.Environment).
+		WithField("port", cfg.Port).
+		Info("starting API server")
 
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-	defer stop()
+	// initialize Runtime Dependency
+	runtime.InitializeDI()
 
-	// 1. Initialize PostgreSQL (Ent)
-	dbClient, err := database.NewPostgresClient(ctx, cfg.Postgres, log)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to initialize PostgreSQL")
+	defer runtime.GetInjector().Shutdown()
+
+	// register providers
+	runtime.Register(runtime.GetInjector())
+
+	// close database
+	db := do.MustInvoke[*ent.Client](runtime.GetInjector())
+	defer db.Close()
+
+	// close redis database
+	rdb := do.MustInvoke[*redis.Client](runtime.GetInjector())
+	defer rdb.Close()
+
+	// start server
+	engine := do.MustInvoke[*gin.Engine](runtime.GetInjector())
+	srv := &http.Server{
+		Addr:    fmt.Sprintf(":%s", cfg.Port),
+		Handler: engine,
 	}
-	defer func() {
-		if err := dbClient.Close(); err != nil {
-			log.Error().Err(err).Msg("error closing PostgreSQL client")
+
+	// initialaze Middlewares
+	middlewares.InitializeMiddleWares(runtime.GetInjector())
+
+	// initialize routes
+	route.InitializeRoutes(engine)
+
+	// Start server in goroutine
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatalf("listen: %s\n", err)
 		}
 	}()
 
-	// Run seeders if auto-migrate is enabled
-	if cfg.Postgres.AutoMigrate {
-		if err := seeders.Seed(ctx, dbClient); err != nil {
-			log.Warn().Err(err).Msg("database seeding encountered error")
-		} else {
-			log.Info().Msg("database default services and providers seeded")
-		}
-	}
+	l.Info("Server started")
 
-	// 2. Initialize Redis
-	redisClient, err := cache.NewRedisClient(ctx, cfg.Redis, log)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to initialize Redis")
-	}
-	defer func() {
-		if err := redisClient.Close(); err != nil {
-			log.Error().Err(err).Msg("error closing Redis client")
-		}
-	}()
+	// Wait for interrupt signal
+	quit := make(chan os.Signal, 1)
 
-	// 3. Initialize Temporal Runtime
-	temporalRuntime, err := temporal.SetupTemporal(cfg.Temporal, log)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to initialize Temporal runtime")
-	}
-	defer temporalRuntime.Stop()
-
-	// 4. Initialize Auth and Email services
-	hasher, err := auth.NewPasswordHasher(cfg.Auth.BcryptCost)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to initialize password hasher")
-	}
-	tokenMgr, err := auth.NewTokenManager(cfg.Auth.JWTSecret, cfg.Auth.JWTIssuer, cfg.Auth.AccessTokenTTL)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to initialize token manager")
-	}
-	sessionStore := auth.NewSessionStore(redisClient, cfg.Auth.RefreshTokenTTL)
-	otpStore := auth.NewOTPStore(redisClient, cfg.Auth.OTPTTL, cfg.Auth.OTPMaxAttempts, cfg.Auth.OTPResendDelay)
-
-	emailSender, err := email.NewDynamicSenderWithConfig(dbClient, cfg.Email, log)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to initialize email sender")
-	}
-	email.Register(temporalRuntime.Worker, emailSender)
-	emailDispatcher := email.NewTemporalDispatcher(temporalRuntime.Client, cfg.Temporal.TaskQueue)
-
-	authService := auth.NewService(
-		auth.NewEntUserStore(dbClient),
-		hasher,
-		tokenMgr,
-		sessionStore,
-		otpStore,
-		emailDispatcher,
-		log,
+	signal.Notify(
+		quit,
+		syscall.SIGINT,
+		syscall.SIGTERM,
 	)
 
-	// 5. Initialize HTTP server (Gin + gqlgen)
-	res := &resolver.Resolver{
-		DB:       dbClient,
-		Redis:    redisClient,
-		Temporal: temporalRuntime.Client,
-		Auth:     authService,
-		Log:      log,
-	}
-	srv := server.New(cfg.App, res, authService, log)
+	<-quit
 
-	serverErr := make(chan error, 1)
-	go func() {
-		serverErr <- srv.Start()
-	}()
+	l.Info("Shutting down server...")
 
-	log.Info().Msg("all services initialized; awaiting shutdown signal")
-	select {
-	case <-ctx.Done():
-	case err := <-serverErr:
-		if err != nil {
-			log.Error().Err(err).Msg("HTTP server stopped unexpectedly")
-		}
-	}
-
-	log.Info().Msg("shutting down gracefully")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		5*time.Second,
+	)
 	defer cancel()
-	if err := srv.Shutdown(shutdownCtx); err != nil {
-		log.Error().Err(err).Msg("error shutting down HTTP server")
+
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Fatal("Server forced to shutdown:", err)
 	}
+
+	l.Info("Server exiting")
 }

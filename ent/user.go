@@ -37,8 +37,6 @@ type User struct {
 	EmailVerified bool `json:"email_verified,omitempty"`
 	// IdentityVerified holds the value of the "identity_verified" field.
 	IdentityVerified bool `json:"identity_verified,omitempty"`
-	// Password holds the value of the "password" field.
-	Password string `json:"-"`
 	// Active holds the value of the "active" field.
 	Active bool `json:"active,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -118,7 +116,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case user.FieldEmailVerified, user.FieldIdentityVerified, user.FieldActive:
 			values[i] = new(sql.NullBool)
-		case user.FieldFirstName, user.FieldLastName, user.FieldPhoneNumber, user.FieldEmail, user.FieldPassword:
+		case user.FieldFirstName, user.FieldLastName, user.FieldPhoneNumber, user.FieldEmail:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldUpdatedAt, user.FieldDob:
 			values[i] = new(sql.NullTime)
@@ -200,12 +198,6 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field identity_verified", values[i])
 			} else if value.Valid {
 				_m.IdentityVerified = value.Bool
-			}
-		case user.FieldPassword:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field password", values[i])
-			} else if value.Valid {
-				_m.Password = value.String
 			}
 		case user.FieldActive:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -304,8 +296,6 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("identity_verified=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IdentityVerified))
-	builder.WriteString(", ")
-	builder.WriteString("password=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("active=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Active))
