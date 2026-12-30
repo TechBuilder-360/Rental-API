@@ -9,7 +9,11 @@ import (
 	"github.com/google/uuid"
 )
 
-const minJWTSecretBytes = 32
+const (
+	minJWTSecretBytes      = 32
+	otpVerifyTokenPurpose  = "verify_email_otp"
+	otpVerifyTokenAudience = "otp-verify"
+)
 
 var ErrInvalidToken = errors.New("invalid or expired token")
 
@@ -23,6 +27,18 @@ type Claims struct {
 
 // UserID returns the subject as a UUID.
 func (c *Claims) UserID() (uuid.UUID, error) {
+	return uuid.Parse(c.Subject)
+}
+
+// OTPVerifyClaims are the JWT claims carried by a short-lived email OTP verification token.
+type OTPVerifyClaims struct {
+	Email   string `json:"email"`
+	Purpose string `json:"purpose"`
+	jwt.RegisteredClaims
+}
+
+// UserID returns the subject as a UUID.
+func (c *OTPVerifyClaims) UserID() (uuid.UUID, error) {
 	return uuid.Parse(c.Subject)
 }
 
@@ -89,6 +105,56 @@ func (m *TokenManager) ParseAccessToken(token string) (*Claims, error) {
 		return nil, ErrInvalidToken
 	}
 	if _, err := claims.UserID(); err != nil || claims.SessionID == "" {
+		return nil, ErrInvalidToken
+	}
+	return claims, nil
+}
+
+// IssueOTPVerifyToken signs a short-lived token binding an OTP verification attempt to a user and email.
+func (m *TokenManager) IssueOTPVerifyToken(userID uuid.UUID, email string, ttl time.Duration) (string, error) {
+	if ttl <= 0 {
+		return "", errors.New("otp verify token TTL must be positive")
+	}
+	now := m.now()
+	exp := now.Add(ttl)
+	claims := OTPVerifyClaims{
+		Email:   email,
+		Purpose: otpVerifyTokenPurpose,
+		RegisteredClaims: jwt.RegisteredClaims{
+			Issuer:    m.issuer,
+			Audience:  jwt.ClaimStrings{otpVerifyTokenAudience},
+			Subject:   userID.String(),
+			IssuedAt:  jwt.NewNumericDate(now),
+			NotBefore: jwt.NewNumericDate(now),
+			ExpiresAt: jwt.NewNumericDate(exp),
+			ID:        uuid.NewString(),
+		},
+	}
+	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(m.secret)
+	if err != nil {
+		return "", fmt.Errorf("sign otp verify token: %w", err)
+	}
+	return signed, nil
+}
+
+// ParseOTPVerifyToken verifies an email OTP verification token and returns its claims.
+func (m *TokenManager) ParseOTPVerifyToken(token string) (*OTPVerifyClaims, error) {
+	claims := &OTPVerifyClaims{}
+	parsed, err := jwt.ParseWithClaims(token, claims,
+		func(t *jwt.Token) (any, error) { return m.secret, nil },
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
+		jwt.WithIssuer(m.issuer),
+		jwt.WithAudience(otpVerifyTokenAudience),
+		jwt.WithExpirationRequired(),
+		jwt.WithTimeFunc(m.now),
+	)
+	if err != nil || !parsed.Valid {
+		return nil, ErrInvalidToken
+	}
+	if claims.Purpose != otpVerifyTokenPurpose || claims.Email == "" {
+		return nil, ErrInvalidToken
+	}
+	if _, err := claims.UserID(); err != nil {
 		return nil, ErrInvalidToken
 	}
 	return claims, nil

@@ -25,14 +25,13 @@ type Health struct {
 }
 
 type LoginInput struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	Email string `json:"email"`
 }
 
-type LoginPayload struct {
-	Success          bool   `json:"success"`
-	Message          string `json:"message"`
-	ExpiresInSeconds int    `json:"expires_in_seconds"`
+type LoginVerifyOtp struct {
+	Message             string `json:"message"`
+	ExpiresInSeconds    int    `json:"expires_in_seconds"`
+	AuthenticationToken string `json:"authentication_token"`
 }
 
 type Mutation struct {
@@ -43,12 +42,11 @@ type Query struct {
 
 type SignUpInput struct {
 	Email     string `json:"email"`
-	Password  string `json:"password"`
 	FirstName string `json:"first_name"`
 	LastName  string `json:"last_name"`
 }
 
 type VerifyEmailOTPInput struct {
-	Email string `json:"email"`
-	Code  string `json:"code"`
+	AuthenticationToken string `json:"authentication_token"`
+	Otp                 string `json:"otp"`
 }

@@ -19,12 +19,11 @@ var (
 
 // NewUser is the data required to create a user.
 type NewUser struct {
-	Email        string
-	PasswordHash string
-	FirstName    string
-	LastName     string
-	PhoneNumber  *string
-	DOB          *time.Time
+	Email       string
+	FirstName   string
+	LastName    string
+	PhoneNumber *string
+	DOB         *time.Time
 }
 
 // UserStore is the persistence the auth service needs.
@@ -43,7 +42,6 @@ func NewEntUserStore(db *ent.Client) *EntUserStore { return &EntUserStore{db: db
 func (s *EntUserStore) Create(ctx context.Context, u NewUser) (*ent.User, error) {
 	created, err := s.db.User.Create().
 		SetEmail(u.Email).
-		SetPassword(u.PasswordHash).
 		SetFirstName(u.FirstName).
 		SetLastName(u.LastName).
 		SetNillablePhoneNumber(u.PhoneNumber).

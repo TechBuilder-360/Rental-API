@@ -7,26 +7,44 @@ import (
 	"github.com/TechBuilder-360/Rental-API/cmd/migration/seeders"
 	"github.com/TechBuilder-360/Rental-API/internal/config"
 	"github.com/TechBuilder-360/Rental-API/internal/database"
-	"github.com/TechBuilder-360/Rental-API/pkg/logger"
+	"github.com/samber/do/v2"
+	log "github.com/sirupsen/logrus"
 )
 
+var injector = do.New()
+
+func initializeDI() {
+	// provides Database connection
+	// database initialization
+	do.Provide(injector, database.NewClient)
+}
+
+func initLog() *log.Logger {
+	l := log.New()
+	l.SetFormatter(&log.JSONFormatter{})
+	l.SetOutput(os.Stdout)
+	l.SetLevel(log.InfoLevel)
+
+	return l
+}
+
 func main() {
-	cfg := config.Load()
-	log := logger.New(cfg.Logger.Level, cfg.Logger.Pretty, "migration-seeder")
+	l := initLog()
+	config.LoadBaseConfiguration()
 
 	ctx := context.Background()
 
-	dbClient, err := database.NewPostgresClient(ctx, cfg.Postgres, log)
+	dbClient, err := database.NewClient(injector)
 	if err != nil {
-		log.Fatal().Err(err).Msg("failed to connect to postgres for seeding")
+		l.Error("failed to connect to postgres for seeding")
 	}
 	defer dbClient.Close()
 
-	log.Info().Msg("starting database seeder...")
+	l.Info("starting database seeder...")
 	if err := seeders.Seed(ctx, dbClient); err != nil {
-		log.Fatal().Err(err).Msg("database seeding failed")
+		l.Error("database seeding failed")
 		os.Exit(1)
 	}
 
-	log.Info().Msg("database seeding completed successfully")
+	l.Info("database seeding completed successfully")
 }

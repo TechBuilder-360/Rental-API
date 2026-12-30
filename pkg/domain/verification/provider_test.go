@@ -11,9 +11,10 @@ type mockProvider struct {
 	name string
 }
 
-func (m *mockProvider) ID() string   { return m.id }
-func (m *mockProvider) Name() string { return m.name }
-func (m *mockProvider) Slug() string { return m.id }
+func (m *mockProvider) ID() string          { return m.id }
+func (m *mockProvider) Name() string        { return m.name }
+func (m *mockProvider) DisplayName() string { return m.name }
+func (m *mockProvider) Slug() string        { return m.id }
 
 func (m *mockProvider) CreateSession(ctx context.Context, req CreateSessionRequest) (*CreateSessionResponse, error) {
 	return &CreateSessionResponse{
@@ -112,6 +113,29 @@ func TestRegistryServiceChecker(t *testing.T) {
 	_, err := reg.Select(context.Background(), "didit")
 	if !errors.Is(err, ErrProviderDisabled) {
 		t.Errorf("expected ErrProviderDisabled, got: %v", err)
+	}
+}
+
+func TestDynamicSelectorWorkflow(t *testing.T) {
+	p1 := &mockProvider{id: "didit", name: "Didit"}
+	dyn := NewDynamicSelector(nil, "didit", p1)
+
+	// Step 1-3: Select resolves via GetImpl or fallback map and ConformsTo[Verification]
+	selected, err := dyn.Select(context.Background())
+	if err != nil {
+		t.Fatalf("failed to select: %v", err)
+	}
+	if selected.ID() != "didit" {
+		t.Errorf("expected didit, got %s", selected.ID())
+	}
+
+	// Step 4: Call verification method
+	resp, err := selected.CreateSession(context.Background(), CreateSessionRequest{VendorData: "user-123"})
+	if err != nil {
+		t.Fatalf("failed to create session: %v", err)
+	}
+	if resp.SessionID != "mock-session-123" {
+		t.Errorf("expected session mock-session-123, got %s", resp.SessionID)
 	}
 }
 

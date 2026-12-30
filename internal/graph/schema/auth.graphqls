@@ -1,11 +1,8 @@
 type User {
   id: UUID!
   email: String!
-  email_verified: Boolean!
   first_name: String!
   last_name: String!
-  phone_number: String
-  dob: Time
   active: Boolean!
   created_at: Time!
 }
@@ -21,40 +18,38 @@ type AuthPayload {
   user: User!
 }
 
-type LoginPayload {
-  success: Boolean!
+type LoginVerifyOTP {
   message: String!
   expires_in_seconds: Int!
+   authentication_token: String!
 }
 
 input SignUpInput {
   email: String!
-  password: String!
   first_name: String!
   last_name: String!
 }
 
 input LoginInput {
   email: String!
-  password: String!
 }
 
 input VerifyEmailOTPInput {
-  email: String!
-  code: String!
+  authentication_token: String!
+  otp: String!
 }
 
 extend type Query {
   "The authenticated user."
-  me: User! @auth
+   me: User! @auth
 }
 
 type Mutation {
   "Register with email and password."
-  sign_up(input: SignUpInput!): AuthPayload!
+  sign_up(input: SignUpInput!): LoginVerifyOTP!
 
   "Verify email and password credentials, then dispatch a 6-digit OTP to the user's email."
-  login(input: LoginInput!): LoginPayload!
+  login(input: LoginInput!): LoginVerifyOTP!
 
   "Exchange the emailed OTP code for an authenticated session with access and refresh tokens."
   verify_email_otp(input: VerifyEmailOTPInput!): AuthPayload!

@@ -546,12 +546,8 @@ func init() {
 	userDescIdentityVerified := userFields[6].Descriptor()
 	// user.DefaultIdentityVerified holds the default value on creation for the identity_verified field.
 	user.DefaultIdentityVerified = userDescIdentityVerified.Default.(bool)
-	// userDescPassword is the schema descriptor for password field.
-	userDescPassword := userFields[7].Descriptor()
-	// user.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
-	user.PasswordValidator = userDescPassword.Validators[0].(func(string) error)
 	// userDescActive is the schema descriptor for active field.
-	userDescActive := userFields[8].Descriptor()
+	userDescActive := userFields[7].Descriptor()
 	// user.DefaultActive holds the default value on creation for the active field.
 	user.DefaultActive = userDescActive.Default.(bool)
 	// userDescID is the schema descriptor for id field.

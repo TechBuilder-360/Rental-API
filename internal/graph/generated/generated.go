@@ -54,10 +54,10 @@ type ComplexityRoot struct {
 		Timestamp func(childComplexity int) int
 	}
 
-	LoginPayload struct {
-		ExpiresInSeconds func(childComplexity int) int
-		Message          func(childComplexity int) int
-		Success          func(childComplexity int) int
+	LoginVerifyOTP struct {
+		AuthenticationToken func(childComplexity int) int
+		ExpiresInSeconds    func(childComplexity int) int
+		Message             func(childComplexity int) int
 	}
 
 	Mutation struct {
@@ -74,15 +74,12 @@ type ComplexityRoot struct {
 	}
 
 	User struct {
-		Active        func(childComplexity int) int
-		CreatedAt     func(childComplexity int) int
-		Dob           func(childComplexity int) int
-		Email         func(childComplexity int) int
-		EmailVerified func(childComplexity int) int
-		FirstName     func(childComplexity int) int
-		ID            func(childComplexity int) int
-		LastName      func(childComplexity int) int
-		PhoneNumber   func(childComplexity int) int
+		Active    func(childComplexity int) int
+		CreatedAt func(childComplexity int) int
+		Email     func(childComplexity int) int
+		FirstName func(childComplexity int) int
+		ID        func(childComplexity int) int
+		LastName  func(childComplexity int) int
 	}
 }
 
@@ -91,8 +88,8 @@ type ComplexityRoot struct {
 // region    ************************** generated!.gotpl **************************
 
 type MutationResolver interface {
-	SignUp(ctx context.Context, input model.SignUpInput) (*model.AuthPayload, error)
-	Login(ctx context.Context, input model.LoginInput) (*model.LoginPayload, error)
+	SignUp(ctx context.Context, input model.SignUpInput) (*model.LoginVerifyOtp, error)
+	Login(ctx context.Context, input model.LoginInput) (*model.LoginVerifyOtp, error)
 	VerifyEmailOtp(ctx context.Context, input model.VerifyEmailOTPInput) (*model.AuthPayload, error)
 	RefreshToken(ctx context.Context, refreshToken string) (*model.AuthPayload, error)
 	Logout(ctx context.Context) (bool, error)
@@ -170,24 +167,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Health.Timestamp(childComplexity), true
 
-	case "LoginPayload.expires_in_seconds":
-		if e.ComplexityRoot.LoginPayload.ExpiresInSeconds == nil {
+	case "LoginVerifyOTP.authentication_token":
+		if e.ComplexityRoot.LoginVerifyOTP.AuthenticationToken == nil {
 			break
 		}
 
-		return e.ComplexityRoot.LoginPayload.ExpiresInSeconds(childComplexity), true
-	case "LoginPayload.message":
-		if e.ComplexityRoot.LoginPayload.Message == nil {
+		return e.ComplexityRoot.LoginVerifyOTP.AuthenticationToken(childComplexity), true
+	case "LoginVerifyOTP.expires_in_seconds":
+		if e.ComplexityRoot.LoginVerifyOTP.ExpiresInSeconds == nil {
 			break
 		}
 
-		return e.ComplexityRoot.LoginPayload.Message(childComplexity), true
-	case "LoginPayload.success":
-		if e.ComplexityRoot.LoginPayload.Success == nil {
+		return e.ComplexityRoot.LoginVerifyOTP.ExpiresInSeconds(childComplexity), true
+	case "LoginVerifyOTP.message":
+		if e.ComplexityRoot.LoginVerifyOTP.Message == nil {
 			break
 		}
 
-		return e.ComplexityRoot.LoginPayload.Success(childComplexity), true
+		return e.ComplexityRoot.LoginVerifyOTP.Message(childComplexity), true
 
 	case "Mutation.login":
 		if e.ComplexityRoot.Mutation.Login == nil {
@@ -266,24 +263,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.User.CreatedAt(childComplexity), true
-	case "User.dob":
-		if e.ComplexityRoot.User.Dob == nil {
-			break
-		}
-
-		return e.ComplexityRoot.User.Dob(childComplexity), true
 	case "User.email":
 		if e.ComplexityRoot.User.Email == nil {
 			break
 		}
 
 		return e.ComplexityRoot.User.Email(childComplexity), true
-	case "User.email_verified":
-		if e.ComplexityRoot.User.EmailVerified == nil {
-			break
-		}
-
-		return e.ComplexityRoot.User.EmailVerified(childComplexity), true
 	case "User.first_name":
 		if e.ComplexityRoot.User.FirstName == nil {
 			break
@@ -302,12 +287,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.User.LastName(childComplexity), true
-	case "User.phone_number":
-		if e.ComplexityRoot.User.PhoneNumber == nil {
-			break
-		}
-
-		return e.ComplexityRoot.User.PhoneNumber(childComplexity), true
 
 	}
 	return 0, false
@@ -400,11 +379,8 @@ var sources = []*ast.Source{
 	{Name: "../schema/auth.graphqls", Input: `type User {
   id: UUID!
   email: String!
-  email_verified: Boolean!
   first_name: String!
   last_name: String!
-  phone_number: String
-  dob: Time
   active: Boolean!
   created_at: Time!
 }
@@ -420,40 +396,38 @@ type AuthPayload {
   user: User!
 }
 
-type LoginPayload {
-  success: Boolean!
+type LoginVerifyOTP {
   message: String!
   expires_in_seconds: Int!
+   authentication_token: String!
 }
 
 input SignUpInput {
   email: String!
-  password: String!
   first_name: String!
   last_name: String!
 }
 
 input LoginInput {
   email: String!
-  password: String!
 }
 
 input VerifyEmailOTPInput {
-  email: String!
-  code: String!
+  authentication_token: String!
+  otp: String!
 }
 
 extend type Query {
   "The authenticated user."
-  me: User! @auth
+   me: User! @auth
 }
 
 type Mutation {
   "Register with email and password."
-  sign_up(input: SignUpInput!): AuthPayload!
+  sign_up(input: SignUpInput!): LoginVerifyOTP!
 
   "Verify email and password credentials, then dispatch a 6-digit OTP to the user's email."
-  login(input: LoginInput!): LoginPayload!
+  login(input: LoginInput!): LoginVerifyOTP!
 
   "Exchange the emailed OTP code for an authenticated session with access and refresh tokens."
   verify_email_otp(input: VerifyEmailOTPInput!): AuthPayload!
@@ -516,16 +490,16 @@ func (ec *executionContext) childFields_Health(ctx context.Context, field graphq
 	return nil, fmt.Errorf("no field named %q was found under type Health", field.Name)
 }
 
-func (ec *executionContext) childFields_LoginPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+func (ec *executionContext) childFields_LoginVerifyOTP(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
-	case "success":
-		return ec.fieldContext_LoginPayload_success(ctx, field)
 	case "message":
-		return ec.fieldContext_LoginPayload_message(ctx, field)
+		return ec.fieldContext_LoginVerifyOTP_message(ctx, field)
 	case "expires_in_seconds":
-		return ec.fieldContext_LoginPayload_expires_in_seconds(ctx, field)
+		return ec.fieldContext_LoginVerifyOTP_expires_in_seconds(ctx, field)
+	case "authentication_token":
+		return ec.fieldContext_LoginVerifyOTP_authentication_token(ctx, field)
 	}
-	return nil, fmt.Errorf("no field named %q was found under type LoginPayload", field.Name)
+	return nil, fmt.Errorf("no field named %q was found under type LoginVerifyOTP", field.Name)
 }
 
 func (ec *executionContext) childFields_User(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -534,16 +508,10 @@ func (ec *executionContext) childFields_User(ctx context.Context, field graphql.
 		return ec.fieldContext_User_id(ctx, field)
 	case "email":
 		return ec.fieldContext_User_email(ctx, field)
-	case "email_verified":
-		return ec.fieldContext_User_email_verified(ctx, field)
 	case "first_name":
 		return ec.fieldContext_User_first_name(ctx, field)
 	case "last_name":
 		return ec.fieldContext_User_last_name(ctx, field)
-	case "phone_number":
-		return ec.fieldContext_User_phone_number(ctx, field)
-	case "dob":
-		return ec.fieldContext_User_dob(ctx, field)
 	case "active":
 		return ec.fieldContext_User_active(ctx, field)
 	case "created_at":
@@ -1005,36 +973,13 @@ func (ec *executionContext) fieldContext_Health_timestamp(_ context.Context, fie
 	return graphql.NewScalarFieldContext("Health", field, false, false, "Time")
 }
 
-func (ec *executionContext) _LoginPayload_success(ctx context.Context, field graphql.CollectedField, obj *model.LoginPayload) (ret graphql.Marshaler) {
+func (ec *executionContext) _LoginVerifyOTP_message(ctx context.Context, field graphql.CollectedField, obj *model.LoginVerifyOtp) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_LoginPayload_success(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.Success, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
-			return ec.marshalNBoolean2bool(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_LoginPayload_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("LoginPayload", field, false, false, "Boolean")
-}
-
-func (ec *executionContext) _LoginPayload_message(ctx context.Context, field graphql.CollectedField, obj *model.LoginPayload) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_LoginPayload_message(ctx, field)
+			return ec.fieldContext_LoginVerifyOTP_message(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
 			return obj.Message, nil
@@ -1047,17 +992,17 @@ func (ec *executionContext) _LoginPayload_message(ctx context.Context, field gra
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_LoginPayload_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("LoginPayload", field, false, false, "String")
+func (ec *executionContext) fieldContext_LoginVerifyOTP_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LoginVerifyOTP", field, false, false, "String")
 }
 
-func (ec *executionContext) _LoginPayload_expires_in_seconds(ctx context.Context, field graphql.CollectedField, obj *model.LoginPayload) (ret graphql.Marshaler) {
+func (ec *executionContext) _LoginVerifyOTP_expires_in_seconds(ctx context.Context, field graphql.CollectedField, obj *model.LoginVerifyOtp) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_LoginPayload_expires_in_seconds(ctx, field)
+			return ec.fieldContext_LoginVerifyOTP_expires_in_seconds(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
 			return obj.ExpiresInSeconds, nil
@@ -1070,8 +1015,31 @@ func (ec *executionContext) _LoginPayload_expires_in_seconds(ctx context.Context
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_LoginPayload_expires_in_seconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("LoginPayload", field, false, false, "Int")
+func (ec *executionContext) fieldContext_LoginVerifyOTP_expires_in_seconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LoginVerifyOTP", field, false, false, "Int")
+}
+
+func (ec *executionContext) _LoginVerifyOTP_authentication_token(ctx context.Context, field graphql.CollectedField, obj *model.LoginVerifyOtp) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LoginVerifyOTP_authentication_token(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AuthenticationToken, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LoginVerifyOTP_authentication_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LoginVerifyOTP", field, false, false, "String")
 }
 
 func (ec *executionContext) _Mutation_sign_up(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -1087,8 +1055,8 @@ func (ec *executionContext) _Mutation_sign_up(ctx context.Context, field graphql
 			return ec.Resolvers.Mutation().SignUp(ctx, fc.Args["input"].(model.SignUpInput))
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *model.AuthPayload) graphql.Marshaler {
-			return ec.marshalNAuthPayload2ᚖgithubᚗcomᚋTechBuilderᚑ360ᚋRentalᚑAPIᚋinternalᚋgraphᚋmodelᚐAuthPayload(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *model.LoginVerifyOtp) graphql.Marshaler {
+			return ec.marshalNLoginVerifyOTP2ᚖgithubᚗcomᚋTechBuilderᚑ360ᚋRentalᚑAPIᚋinternalᚋgraphᚋmodelᚐLoginVerifyOtp(ctx, selections, v)
 		},
 		true,
 		true,
@@ -1101,7 +1069,7 @@ func (ec *executionContext) fieldContext_Mutation_sign_up(ctx context.Context, f
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_AuthPayload(ctx, field)
+			return ec.childFields_LoginVerifyOTP(ctx, field)
 		},
 	}
 	defer func() {
@@ -1131,8 +1099,8 @@ func (ec *executionContext) _Mutation_login(ctx context.Context, field graphql.C
 			return ec.Resolvers.Mutation().Login(ctx, fc.Args["input"].(model.LoginInput))
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *model.LoginPayload) graphql.Marshaler {
-			return ec.marshalNLoginPayload2ᚖgithubᚗcomᚋTechBuilderᚑ360ᚋRentalᚑAPIᚋinternalᚋgraphᚋmodelᚐLoginPayload(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *model.LoginVerifyOtp) graphql.Marshaler {
+			return ec.marshalNLoginVerifyOTP2ᚖgithubᚗcomᚋTechBuilderᚑ360ᚋRentalᚑAPIᚋinternalᚋgraphᚋmodelᚐLoginVerifyOtp(ctx, selections, v)
 		},
 		true,
 		true,
@@ -1145,7 +1113,7 @@ func (ec *executionContext) fieldContext_Mutation_login(ctx context.Context, fie
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_LoginPayload(ctx, field)
+			return ec.childFields_LoginVerifyOTP(ctx, field)
 		},
 	}
 	defer func() {
@@ -1485,29 +1453,6 @@ func (ec *executionContext) fieldContext_User_email(_ context.Context, field gra
 	return graphql.NewScalarFieldContext("User", field, false, false, "String")
 }
 
-func (ec *executionContext) _User_email_verified(ctx context.Context, field graphql.CollectedField, obj *ent.User) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_User_email_verified(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.EmailVerified, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
-			return ec.marshalNBoolean2bool(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_User_email_verified(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("User", field, false, false, "Boolean")
-}
-
 func (ec *executionContext) _User_first_name(ctx context.Context, field graphql.CollectedField, obj *ent.User) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -1552,52 +1497,6 @@ func (ec *executionContext) _User_last_name(ctx context.Context, field graphql.C
 }
 func (ec *executionContext) fieldContext_User_last_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("User", field, false, false, "String")
-}
-
-func (ec *executionContext) _User_phone_number(ctx context.Context, field graphql.CollectedField, obj *ent.User) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_User_phone_number(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.PhoneNumber, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
-			return ec.marshalOString2ᚖstring(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_User_phone_number(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("User", field, false, false, "String")
-}
-
-func (ec *executionContext) _User_dob(ctx context.Context, field graphql.CollectedField, obj *ent.User) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_User_dob(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.Dob, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
-			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_User_dob(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("User", field, false, false, "Time")
 }
 
 func (ec *executionContext) _User_active(ctx context.Context, field graphql.CollectedField, obj *ent.User) (ret graphql.Marshaler) {
@@ -2730,7 +2629,7 @@ func (ec *executionContext) unmarshalInputLoginInput(ctx context.Context, obj an
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"email", "password"}
+	fieldsInOrder := [...]string{"email"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -2744,13 +2643,6 @@ func (ec *executionContext) unmarshalInputLoginInput(ctx context.Context, obj an
 				return it, err
 			}
 			it.Email = data
-		case "password":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("password"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Password = data
 		}
 	}
 	return it, nil
@@ -2779,7 +2671,7 @@ func (ec *executionContext) unmarshalInputSignUpInput(ctx context.Context, obj a
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"email", "password", "first_name", "last_name"}
+	fieldsInOrder := [...]string{"email", "first_name", "last_name"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -2793,13 +2685,6 @@ func (ec *executionContext) unmarshalInputSignUpInput(ctx context.Context, obj a
 				return it, err
 			}
 			it.Email = data
-		case "password":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("password"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Password = data
 		case "first_name":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("first_name"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -2842,27 +2727,27 @@ func (ec *executionContext) unmarshalInputVerifyEmailOTPInput(ctx context.Contex
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"email", "code"}
+	fieldsInOrder := [...]string{"authentication_token", "otp"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
 			continue
 		}
 		switch k {
-		case "email":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("email"))
+		case "authentication_token":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("authentication_token"))
 			data, err := ec.unmarshalNString2string(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.Email = data
-		case "code":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("code"))
+			it.AuthenticationToken = data
+		case "otp":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("otp"))
 			data, err := ec.unmarshalNString2string(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.Code = data
+			it.Otp = data
 		}
 	}
 	return it, nil
@@ -2984,29 +2869,29 @@ func (ec *executionContext) _Health(ctx context.Context, sel ast.SelectionSet, o
 	return out
 }
 
-var loginPayloadImplementors = []string{"LoginPayload"}
+var loginVerifyOTPImplementors = []string{"LoginVerifyOTP"}
 
-func (ec *executionContext) _LoginPayload(ctx context.Context, sel ast.SelectionSet, obj *model.LoginPayload) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, loginPayloadImplementors)
+func (ec *executionContext) _LoginVerifyOTP(ctx context.Context, sel ast.SelectionSet, obj *model.LoginVerifyOtp) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, loginVerifyOTPImplementors)
 
 	out := graphql.NewFieldSet(fields)
 	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
-			out.Values[i] = graphql.MarshalString("LoginPayload")
-		case "success":
-			out.Values[i] = ec._LoginPayload_success(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
+			out.Values[i] = graphql.MarshalString("LoginVerifyOTP")
 		case "message":
-			out.Values[i] = ec._LoginPayload_message(ctx, field, obj)
+			out.Values[i] = ec._LoginVerifyOTP_message(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "expires_in_seconds":
-			out.Values[i] = ec._LoginPayload_expires_in_seconds(ctx, field, obj)
+			out.Values[i] = ec._LoginVerifyOTP_expires_in_seconds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "authentication_token":
+			out.Values[i] = ec._LoginVerifyOTP_authentication_token(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -3181,11 +3066,6 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "email_verified":
-			out.Values[i] = ec._User_email_verified(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "first_name":
 			out.Values[i] = ec._User_first_name(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -3194,16 +3074,6 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 		case "last_name":
 			out.Values[i] = ec._User_last_name(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "phone_number":
-			out.Values[i] = ec._User_phone_number(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
-		case "dob":
-			out.Values[i] = ec._User_dob(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
 		case "active":
@@ -3644,12 +3514,12 @@ func (ec *executionContext) unmarshalNLoginInput2githubᚗcomᚋTechBuilderᚑ36
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNLoginPayload2ᚖgithubᚗcomᚋTechBuilderᚑ360ᚋRentalᚑAPIᚋinternalᚋgraphᚋmodelᚐLoginPayload(ctx context.Context, sel ast.SelectionSet, v *model.LoginPayload) graphql.Marshaler {
+func (ec *executionContext) marshalNLoginVerifyOTP2ᚖgithubᚗcomᚋTechBuilderᚑ360ᚋRentalᚑAPIᚋinternalᚋgraphᚋmodelᚐLoginVerifyOtp(ctx context.Context, sel ast.SelectionSet, v *model.LoginVerifyOtp) graphql.Marshaler {
 	if v == nil {
-		graphql.AddInvalidNullError(ctx, "LoginPayload!")
+		graphql.AddInvalidNullError(ctx, "LoginVerifyOTP!")
 		return graphql.Null
 	}
-	return ec._LoginPayload(ctx, sel, v)
+	return ec._LoginVerifyOTP(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNSignUpInput2githubᚗcomᚋTechBuilderᚑ360ᚋRentalᚑAPIᚋinternalᚋgraphᚋmodelᚐSignUpInput(ctx context.Context, v any) (model.SignUpInput, error) {
@@ -3899,24 +3769,6 @@ func (ec *executionContext) marshalOString2ᚖstring(ctx context.Context, sel as
 	_ = sel
 	_ = ctx
 	res := graphql.MarshalString(*v)
-	return res
-}
-
-func (ec *executionContext) unmarshalOTime2ᚖtimeᚐTime(ctx context.Context, v any) (*time.Time, error) {
-	if v == nil {
-		return nil, nil
-	}
-	res, err := graphql.UnmarshalTime(v)
-	return &res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalOTime2ᚖtimeᚐTime(ctx context.Context, sel ast.SelectionSet, v *time.Time) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	_ = sel
-	_ = ctx
-	res := graphql.MarshalTime(*v)
 	return res
 }
 

@@ -56,3 +56,52 @@ func TestTokenManager(t *testing.T) {
 		t.Errorf("expected ErrInvalidToken, got %v", err)
 	}
 }
+
+func TestTokenManager_OTPVerifyToken(t *testing.T) {
+	secret := "a-very-long-secret-key-that-is-at-least-32-bytes"
+	mgr, err := NewTokenManager(secret, "test-issuer", 15*time.Minute)
+	if err != nil {
+		t.Fatalf("failed to create token manager: %v", err)
+	}
+
+	userID := uuid.New()
+	email := "user@example.com"
+
+	otpToken, err := mgr.IssueOTPVerifyToken(userID, email, 5*time.Minute)
+	if err != nil {
+		t.Fatalf("failed to issue otp verify token: %v", err)
+	}
+
+	claims, err := mgr.ParseOTPVerifyToken(otpToken)
+	if err != nil {
+		t.Fatalf("failed to parse otp verify token: %v", err)
+	}
+	parsedID, err := claims.UserID()
+	if err != nil || parsedID != userID {
+		t.Errorf("expected user id %v, got %v (err=%v)", userID, parsedID, err)
+	}
+	if claims.Email != email {
+		t.Errorf("expected email %s, got %s", email, claims.Email)
+	}
+
+	// OTP verify token must not be accepted as an access token
+	if _, err := mgr.ParseAccessToken(otpToken); err != ErrInvalidToken {
+		t.Errorf("expected ErrInvalidToken when parsing OTP token as access token, got %v", err)
+	}
+
+	// Access token must not be accepted as an OTP verify token
+	accessToken, _, err := mgr.IssueAccessToken(userID, email, uuid.NewString())
+	if err != nil {
+		t.Fatalf("failed to issue access token: %v", err)
+	}
+	if _, err := mgr.ParseOTPVerifyToken(accessToken); err != ErrInvalidToken {
+		t.Errorf("expected ErrInvalidToken when parsing access token as OTP token, got %v", err)
+	}
+
+	// Expired OTP verify token must fail
+	now := time.Now()
+	mgr.now = func() time.Time { return now.Add(6 * time.Minute) }
+	if _, err := mgr.ParseOTPVerifyToken(otpToken); err != ErrInvalidToken {
+		t.Errorf("expected ErrInvalidToken for expired OTP token, got %v", err)
+	}
+}

@@ -7,16 +7,52 @@ import (
 	"net/mail"
 	"strings"
 	"time"
-	"unicode"
 
-	"github.com/rs/zerolog"
+	"github.com/samber/do/v2"
 
 	"github.com/TechBuilder-360/Rental-API/ent"
-	"github.com/TechBuilder-360/Rental-API/internal/email"
+	redis "github.com/TechBuilder-360/Rental-API/internal/cache"
+	"github.com/TechBuilder-360/Rental-API/internal/config"
+	"github.com/TechBuilder-360/Rental-API/pkg/log"
 )
 
+const devJWTSecret = "dev-only-insecure-jwt-secret-change-me-0123456789"
+
+type authConfig struct {
+	JWTSecret       string        `env:"JWT_SECRET"`
+	JWTIssuer       string        `env:"JWT_ISSUER"`
+	AccessTokenTTL  time.Duration `env:"JWT_ACCESS_TTL"`
+	RefreshTokenTTL time.Duration `env:"JWT_REFRESH_TTL"`
+	OTPTTL          time.Duration `env:"OTP_TTL"`
+	OTPMaxAttempts  int           `env:"OTP_MAX_ATTEMPTS"`
+	OTPResendDelay  time.Duration `env:"OTP_RESEND_DELAY"`
+}
+
+func loadAuthConfig() *authConfig {
+	cfg := &authConfig{
+		JWTIssuer:       "rental-api",
+		AccessTokenTTL:  15 * time.Minute,
+		RefreshTokenTTL: 30 * 24 * time.Hour,
+		OTPTTL:          5 * time.Minute,
+		OTPMaxAttempts:  5,
+		OTPResendDelay:  60 * time.Second,
+	}
+	config.Load(cfg)
+
+	if cfg.JWTSecret == "" && config.Instance != nil {
+		cfg.JWTSecret = config.Instance.JWTSecret
+	}
+	if cfg.JWTSecret == "" && (config.Instance == nil || !config.IsProduction()) {
+		cfg.JWTSecret = devJWTSecret
+	}
+	if cfg.JWTIssuer == "" && config.Instance != nil && config.Instance.AppName != "" {
+		cfg.JWTIssuer = config.Instance.AppName
+	}
+	return cfg
+}
+
 var (
-	ErrInvalidCredentials = errors.New("invalid email or password")
+	ErrInvalidCredentials = errors.New("invalid credentials")
 	ErrAccountDisabled    = errors.New("account is disabled")
 )
 
@@ -37,43 +73,77 @@ type Result struct {
 	User                  *ent.User
 }
 
-// SignUpInput is the data required to register with email and password.
+// LoginSendOTP is returned when credentials are valid and an OTP is dispatched.
+type LoginSendOTP struct {
+	Message          string
+	ExpiresInSeconds int
+	VerifyEmailOTP   string
+}
+
+// SignUpInput is the data required to register with email OTP authentication.
 type SignUpInput struct {
 	Email     string
-	Password  string
 	FirstName string
 	LastName  string
 }
 
-// Service implements email/password and email OTP authentication.
+// Service implements passwordless email OTP authentication and JWT/Redis sessions.
 type Service struct {
 	users    UserStore
-	hasher   *PasswordHasher
-	tokens   *TokenManager
-	sessions *SessionStore
-	otps     *OTPStore
-	mailer   email.Dispatcher
-	log      zerolog.Logger
+	tokens   ITokenManager
+	sessions ISessionStore
+	otps     IOTPStore
+	sendMail func(ctx context.Context, recipientEmail, otp string, ttl ...time.Duration) error
 }
 
-func NewService(
+// NewService constructs an IService using dependencies from the DI container.
+func NewService(i do.Injector) (IService, error) {
+	db, err := do.Invoke[*ent.Client](i)
+	if err != nil {
+		return nil, fmt.Errorf("resolve ent client: %w", err)
+	}
+	cacheClient, err := do.Invoke[*redis.Client](i)
+	if err != nil {
+		return nil, fmt.Errorf("resolve redis client: %w", err)
+	}
+
+	cfg := loadAuthConfig()
+	tokens, err := NewTokenManager(cfg.JWTSecret, cfg.JWTIssuer, cfg.AccessTokenTTL)
+	if err != nil {
+		return nil, fmt.Errorf("initialize token manager: %w", err)
+	}
+
+	rdb := cacheClient.Raw()
+	sessions := NewSessionStore(rdb, cfg.RefreshTokenTTL)
+	otps := NewOTPStore(rdb, cfg.OTPTTL, cfg.OTPMaxAttempts, cfg.OTPResendDelay)
+
+	svc := &Service{
+		users:    NewEntUserStore(db),
+		tokens:   tokens,
+		sessions: sessions,
+		otps:     otps,
+		sendMail: sendOTPMail,
+	}
+	return svc, nil
+}
+
+// NewServiceWithDeps constructs an IService with explicit interface dependencies.
+func NewServiceWithDeps(
 	users UserStore,
-	hasher *PasswordHasher,
-	tokens *TokenManager,
-	sessions *SessionStore,
-	otps *OTPStore,
-	mailer email.Dispatcher,
-	log zerolog.Logger,
-) *Service {
+	tokens ITokenManager,
+	sessions ISessionStore,
+	otps IOTPStore,
+) IService {
 	return &Service{
-		users: users, hasher: hasher, tokens: tokens, sessions: sessions,
-		otps: otps, mailer: mailer,
-		log: log.With().Str("component", "auth").Logger(),
+		users:    users,
+		tokens:   tokens,
+		sessions: sessions,
+		otps:     otps,
 	}
 }
 
-// SignUp registers a new user and starts a session.
-func (s *Service) SignUp(ctx context.Context, in SignUpInput) (*Result, error) {
+// SignUp registers a new user and dispatches an email verification OTP.
+func (s *Service) SignUp(ctx context.Context, in SignUpInput) (*LoginSendOTP, error) {
 	addr, err := NormalizeEmail(in.Email)
 	if err != nil {
 		return nil, err
@@ -86,85 +156,92 @@ func (s *Service) SignUp(ctx context.Context, in SignUpInput) (*Result, error) {
 	if lastName == "" {
 		return nil, &ValidationError{Field: "last_name", Message: "is required"}
 	}
-	if err := ValidatePassword(in.Password); err != nil {
-		return nil, &ValidationError{Field: "password", Message: err.Error()}
-	}
 
-	hash, err := s.hasher.Hash(in.Password)
-	if err != nil {
-		return nil, err
-	}
 	u, err := s.users.Create(ctx, NewUser{
-		Email:        addr,
-		PasswordHash: hash,
-		FirstName:    firstName,
-		LastName:     lastName,
+		Email:     addr,
+		FirstName: firstName,
+		LastName:  lastName,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	s.log.Info().Str("user_id", u.ID.String()).Msg("user signed up")
-	return s.startSession(ctx, u)
+	res, err := s.sendLoginOTP(ctx, u)
+	if err != nil {
+		return nil, err
+	}
+
+	log.Info("user signed up; OTP sent")
+	return res, nil
 }
 
-// LoginResult is returned when credentials are valid and an OTP is dispatched.
-type LoginResult struct {
-	Message          string
-	ExpiresInSeconds int
-}
-
-// Login verifies email and password, then generates and sends an OTP to the user's email.
-func (s *Service) Login(ctx context.Context, emailAddr, password string) (*LoginResult, error) {
+// Login verifies that an active account exists for the email, then generates and sends an OTP.
+func (s *Service) Login(ctx context.Context, emailAddr string) (*LoginSendOTP, error) {
 	addr, err := NormalizeEmail(emailAddr)
 	if err != nil {
-		return nil, ErrInvalidCredentials
+		return nil, err
 	}
 
 	u, err := s.users.GetByEmail(ctx, addr)
 	if errors.Is(err, ErrUserNotFound) {
-		s.hasher.CompareDummy(password) // equalize timing with the found-user path
 		return nil, ErrInvalidCredentials
 	}
 	if err != nil {
 		return nil, err
-	}
-	if !s.hasher.Compare(u.Password, password) {
-		return nil, ErrInvalidCredentials
 	}
 	if !u.Active {
 		return nil, ErrAccountDisabled
 	}
 
-	if err := s.otps.AcquireCooldown(ctx, addr); err != nil {
-		return nil, err
-	}
-
-	code, err := s.otps.Issue(ctx, addr)
+	res, err := s.sendLoginOTP(ctx, u)
 	if err != nil {
 		return nil, err
 	}
-	msg, err := email.OTPMessage(addr, code, s.otps.TTL())
+
+	log.Info("login OTP sent")
+	return res, nil
+}
+
+func (s *Service) sendLoginOTP(ctx context.Context, u *ent.User) (*LoginSendOTP, error) {
+	if err := s.otps.AcquireCooldown(ctx, u.Email); err != nil {
+		return nil, err
+	}
+
+	code, err := s.otps.Issue(ctx, u.Email)
 	if err != nil {
 		return nil, err
 	}
-	if err := s.mailer.Dispatch(ctx, msg); err != nil {
-		return nil, fmt.Errorf("dispatch otp email: %w", err)
+
+	verifyToken, err := s.tokens.IssueOTPVerifyToken(u.ID, u.Email, s.otps.TTL())
+	if err != nil {
+		return nil, err
 	}
 
-	s.log.Info().Str("user_id", u.ID.String()).Msg("login credentials verified; OTP sent")
-	return &LoginResult{
+	if s.sendMail != nil {
+		if err := s.sendMail(ctx, u.Email, code, s.otps.TTL()); err != nil {
+			return nil, fmt.Errorf("dispatch otp email: %w", err)
+		}
+	}
+
+	return &LoginSendOTP{
 		Message:          "Verification code sent to your email",
 		ExpiresInSeconds: int(s.otps.TTL().Seconds()),
+		VerifyEmailOTP:   verifyToken,
 	}, nil
 }
 
 // OTPTTL returns how long issued codes are valid.
 func (s *Service) OTPTTL() time.Duration { return s.otps.TTL() }
 
-// VerifyEmailOTP validates a code and starts a session. A valid code also marks the email as verified.
-func (s *Service) VerifyEmailOTP(ctx context.Context, emailAddr, code string) (*Result, error) {
-	addr, err := NormalizeEmail(emailAddr)
+// VerifyEmailOTP validates the verification token and OTP code, then starts a session.
+// A valid code also marks the email as verified.
+func (s *Service) VerifyEmailOTP(ctx context.Context, verifyOTPToken, code string) (*Result, error) {
+	claims, err := s.tokens.ParseOTPVerifyToken(strings.TrimSpace(verifyOTPToken))
+	if err != nil {
+		return nil, ErrInvalidToken
+	}
+
+	addr, err := NormalizeEmail(claims.Email)
 	if err != nil {
 		return nil, ErrOTPInvalid
 	}
@@ -178,6 +255,9 @@ func (s *Service) VerifyEmailOTP(ctx context.Context, emailAddr, code string) (*
 	}
 	if err != nil {
 		return nil, err
+	}
+	if uid, err := claims.UserID(); err != nil || u.ID != uid {
+		return nil, ErrInvalidToken
 	}
 	if !u.Active {
 		return nil, ErrAccountDisabled
@@ -280,26 +360,4 @@ func NormalizeEmail(raw string) (string, error) {
 		return "", &ValidationError{Field: "email", Message: "is not a valid email address"}
 	}
 	return addr, nil
-}
-
-func normalizePhone(raw string) (string, error) {
-	var b strings.Builder
-	for i, r := range strings.TrimSpace(raw) {
-		switch {
-		case unicode.IsDigit(r):
-			b.WriteRune(r)
-		case r == '+' && i == 0:
-			b.WriteRune(r)
-		case r == ' ' || r == '-' || r == '(' || r == ')':
-			// formatting characters are dropped
-		default:
-			return "", &ValidationError{Field: "phoneNumber", Message: "contains invalid characters"}
-		}
-	}
-	phone := b.String()
-	digits := strings.TrimPrefix(phone, "+")
-	if len(digits) < 7 || len(digits) > 15 {
-		return "", &ValidationError{Field: "phoneNumber", Message: "must have 7 to 15 digits"}
-	}
-	return phone, nil
 }

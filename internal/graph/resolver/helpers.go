@@ -15,3 +15,11 @@ func toAuthPayload(res *auth.Result) *model.AuthPayload {
 		User:                  res.User,
 	}
 }
+
+func toLoginOtpPayload(res *auth.LoginSendOTP) *model.LoginVerifyOtp {
+	return &model.LoginVerifyOtp{
+		Message:             res.Message,
+		ExpiresInSeconds:    res.ExpiresInSeconds,
+		AuthenticationToken: res.VerifyEmailOTP,
+	}
+}

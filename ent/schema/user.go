@@ -43,9 +43,9 @@ func (User) Fields() []ent.Field {
 			Default(false),
 		field.Bool("identity_verified").
 			Default(false),
-		field.String("password").
-			Sensitive().
-			NotEmpty(),
+		// field.String("password").
+		// 	Sensitive().
+		// 	NotEmpty(),
 		field.Bool("active").
 			Default(true),
 	}

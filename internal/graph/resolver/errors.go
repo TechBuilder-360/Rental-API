@@ -8,6 +8,7 @@ import (
 	"github.com/vektah/gqlparser/v2/gqlerror"
 
 	"github.com/TechBuilder-360/Rental-API/internal/auth"
+	"github.com/TechBuilder-360/Rental-API/pkg/log"
 )
 
 // Error codes exposed in GraphQL `extensions.code`.
@@ -56,6 +57,6 @@ func (r *Resolver) toGQLError(ctx context.Context, err error) error {
 		return newError(ctx, CodeRateLimited, err.Error())
 	}
 
-	r.Log.Error().Err(err).Str("path", graphql.GetPath(ctx).String()).Msg("resolver error")
+	log.WithError(err).WithField("path", graphql.GetPath(ctx).String()).Error("resolver error")
 	return newError(ctx, CodeInternal, "internal server error")
 }

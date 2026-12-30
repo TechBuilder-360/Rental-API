@@ -25,30 +25,32 @@ func (f *featureProvider) DoFeature() string {
 }
 
 func TestProviderRegistry(t *testing.T) {
+	ResetProviders()
+
 	p1 := &mockProviderImpl{slug: "brevo", name: "Brevo"}
 	p2 := &featureProvider{mockProviderImpl{slug: "didit", name: "Didit"}}
 
 	RegisterProvider(p1, p2)
 
-	// GetProviderImpl
-	got, ok := GetProviderImpl("brevo")
+	// 1. GetImpl returns (Impl, bool)
+	impl, ok := GetImpl("brevo")
 	if !ok {
-		t.Fatal("expected brevo to be found")
+		t.Fatal("expected brevo to be found via GetImpl")
 	}
-	if got.DisplayName() != "Brevo" {
-		t.Errorf("expected Brevo, got %s", got.DisplayName())
+	if impl.DisplayName() != "Brevo" {
+		t.Errorf("expected Brevo, got %s", impl.DisplayName())
 	}
 
-	// Case-insensitive lookup
-	got, ok = GetProviderImpl("BREVO")
+	// Case-insensitive lookup via GetImpl
+	impl, ok = GetImpl("BREVO")
 	if !ok {
 		t.Fatal("expected BREVO case-insensitive lookup to succeed")
 	}
-	if got.DisplayName() != "Brevo" {
-		t.Errorf("expected Brevo, got %s", got.DisplayName())
+	if impl.DisplayName() != "Brevo" {
+		t.Errorf("expected Brevo, got %s", impl.DisplayName())
 	}
 
-	// ConformsTo
+	// 2. ConformsTo[T](p Impl) checks if provider conforms to type T
 	feat, ok := ConformsTo[customFeature](p2)
 	if !ok {
 		t.Fatal("expected p2 to conform to customFeature")
@@ -57,24 +59,81 @@ func TestProviderRegistry(t *testing.T) {
 		t.Errorf("unexpected feature result: %s", feat.DoFeature())
 	}
 
-	// GetImpl
-	feat, ok = GetImpl[customFeature]("didit")
+	// 3. Combined flow: GetImpl -> ConformsTo
+	impl, ok = GetImpl("didit")
 	if !ok {
-		t.Fatal("expected didit to conform to customFeature via GetImpl")
+		t.Fatal("expected didit implementation")
+	}
+	feat, ok = ConformsTo[customFeature](impl)
+	if !ok {
+		t.Fatal("expected didit to conform to customFeature")
 	}
 	if feat.DoFeature() != "feature-done" {
 		t.Errorf("unexpected feature result: %s", feat.DoFeature())
 	}
 
 	// Non-conforming type
-	_, ok = GetImpl[customFeature]("brevo")
+	impl, ok = GetImpl("brevo")
+	if !ok {
+		t.Fatal("expected brevo implementation")
+	}
+	_, ok = ConformsTo[customFeature](impl)
 	if ok {
 		t.Error("expected brevo to not conform to customFeature")
 	}
 
 	// Missing provider
-	_, ok = GetProviderImpl("unknown-provider")
+	_, ok = GetImpl("unknown-provider")
 	if ok {
 		t.Error("expected unknown-provider to not be found")
+	}
+
+	// GetProviders count
+	all := GetProviders()
+	if len(all) != 2 {
+		t.Errorf("expected 2 registered providers, got %d", len(all))
+	}
+}
+
+func TestLocatorInterface(t *testing.T) {
+	ResetProviders()
+
+	p := &featureProvider{mockProviderImpl{slug: "didit", name: "Didit"}}
+	RegisterProvider(p)
+
+	// Test RegistryLocator via Locator interface
+	var loc Locator[customFeature] = NewLocator[customFeature]()
+	feat, ok := loc.Get("didit")
+	if !ok {
+		t.Fatal("expected to locate didit customFeature via Locator interface")
+	}
+	if feat.DoFeature() != "feature-done" {
+		t.Errorf("unexpected feature output: %s", feat.DoFeature())
+	}
+
+	// Test case-insensitivity on locator
+	feat, ok = loc.Get("DIDIT")
+	if !ok {
+		t.Fatal("expected case-insensitive lookup via Locator interface")
+	}
+
+	// Test MapLocator
+	mapLoc := MapLocator[customFeature]{
+		"mock": &featureProvider{mockProviderImpl{slug: "mock", name: "Mock"}},
+	}
+	var testLoc Locator[customFeature] = mapLoc
+	feat, ok = testLoc.Get("MOCK")
+	if !ok {
+		t.Fatal("expected to locate mock via MapLocator")
+	}
+	if feat.DoFeature() != "feature-done" {
+		t.Errorf("unexpected feature output: %s", feat.DoFeature())
+	}
+
+	// Test ResetProviders
+	ResetProviders()
+	_, ok = loc.Get("didit")
+	if ok {
+		t.Error("expected didit to be removed after ResetProviders")
 	}
 }
