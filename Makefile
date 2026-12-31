@@ -148,3 +148,22 @@ verify: fmt vet test ## Format code, run static analysis, and execute tests
 clean: ## Remove build artifacts and test coverage reports
 	rm -rf $(BIN_DIR) $(COVERAGE_DIR) coverage.out coverage.html
 	@echo "Cleaned build artifacts and coverage files"
+
+
+generate-ent-schema:
+	 go run -mod=mod entgo.io/ent/cmd/ent generate --feature sql/upsert ./ent/schema --feature sql/lock
+
+migrate-schema:
+	set -a; . ./.env; set +a; \
+	atlas migrate diff directory \
+      --dir "file://ent/migrate/migrations" \
+      --to "ent://ent/schema" \
+      --dev-url "docker://postgres/latest/test?search_path=public"
+
+migration-compute-hash:
+	atlas migrate hash \
+	 	--dir "file://ent/migrate/migrations"
+
+migrate:
+	set -a; . ./.env; set +a; \
+	go run cmd/migration/main.go

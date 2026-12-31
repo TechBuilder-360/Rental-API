@@ -22,9 +22,9 @@ type baseConfig struct {
 	AppName     string `env:"APP_NAME"`
 	Environment string `env:"ENVIRONMENT"`
 	JWTSecret   string `env:"JWT_SECRET"`
-	OTPTTLs     int    `env:"OTP_TTL,15"`
-	LogLevel    string `env:"LOG_LEVEL,debug"`
-	Namespace   string `env:"NAMESPACE,default"`
+	OTPTTLs     int    `env:"OTP_TTL"`
+	LogLevel    string `env:"LOG_LEVEL"`
+	Namespace   string `env:"NAMESPACE"`
 
 	BasicUsername string `env:"BASIC_USERNAME"`
 	BasicPassword string `env:"BASIC_PASSWORD"`
@@ -60,7 +60,11 @@ func IsProduction() bool {
 }
 
 func LoadBaseConfiguration() {
-	c := &baseConfig{}
+	c := &baseConfig{
+		OTPTTLs:   15,
+		LogLevel:  "debug",
+		Namespace: "default",
+	}
 	if err := env.Bind(c); err != nil {
 		panic(err.Error())
 	}

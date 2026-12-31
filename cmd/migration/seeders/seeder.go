@@ -89,6 +89,10 @@ func seedProviders(ctx context.Context, db *ent.Client) error {
 			SetActive(p.Active))
 	}
 
+	if len(builders) == 0 {
+		return nil
+	}
+
 	err := db.Provider.CreateBulk(
 		builders...,
 	).OnConflict(
@@ -110,6 +114,10 @@ func seedServices(ctx context.Context, db *ent.Client) error {
 			SetDisabled(s.Disabled))
 	}
 
+	if len(builders) == 0 {
+		return nil
+	}
+
 	err := db.Service.CreateBulk(
 		builders...,
 	).OnConflict(
@@ -129,16 +137,16 @@ func Seed(ctx context.Context, client *ent.Client) {
 		return
 	}
 
-	errs := make([]error, 0)
+	errs := make([]string, 0)
 
 	// 1. Seed Providers
 	if err := seedProviders(ctx, client); err != nil {
-		errs = append(errs, fmt.Errorf("seed providers: %w", err))
+		errs = append(errs, fmt.Errorf("seed providers: %w", err).Error())
 	}
 
 	// 2. Seed Services
 	if err := seedServices(ctx, client); err != nil {
-		errs = append(errs, fmt.Errorf("seed services: %w", err))
+		errs = append(errs, fmt.Errorf("seed services: %w", err).Error())
 	}
 
 	if len(errs) > 0 {
