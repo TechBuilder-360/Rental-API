@@ -8,10 +8,10 @@ import (
 )
 
 type diditConfig struct {
-	APIKey        string `env:"DIDIT_API_KEY,required"`
-	WorkflowID    string `env:"DIDIT_WORKFLOW_ID,required"`
-	WebhookSecret string `env:"DIDIT_WEBHOOK_SECRET,required"`
-	BaseURL       string `env:"DIDIT_BASE_URL,required"`
+	APIKey        string `env:"DIDIT_API_KEY"`
+	WorkflowID    string `env:"DIDIT_WORKFLOW_ID"`
+	WebhookSecret string `env:"DIDIT_WEBHOOK_SECRET"`
+	BaseURL       string `env:"DIDIT_BASE_URL"`
 }
 
 func (e *APIError) Error() string {

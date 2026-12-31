@@ -37,7 +37,8 @@ func main() {
 
 	dbClient, err := database.NewClient(injector)
 	if err != nil {
-		l.Error("failed to connect to postgres for seeding")
+		l.WithError(err).Error("failed to connect to postgres for seeding")
+		os.Exit(1)
 	}
 	defer dbClient.Close()
 
