@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/hostedsession"
@@ -22,6 +24,7 @@ type HostedSessionCreate struct {
 	config
 	mutation *HostedSessionMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -380,6 +383,7 @@ func (_c *HostedSessionCreate) createSpec() (*HostedSession, *sqlgraph.CreateSpe
 		_node = &HostedSession{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(hostedsession.Table, sqlgraph.NewFieldSpec(hostedsession.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -493,11 +497,670 @@ func (_c *HostedSessionCreate) createSpec() (*HostedSession, *sqlgraph.CreateSpe
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.HostedSession.Create().
+//		SetCreatedAt(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.HostedSessionUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *HostedSessionCreate) OnConflict(opts ...sql.ConflictOption) *HostedSessionUpsertOne {
+	_c.conflict = opts
+	return &HostedSessionUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.HostedSession.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *HostedSessionCreate) OnConflictColumns(columns ...string) *HostedSessionUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &HostedSessionUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// HostedSessionUpsertOne is the builder for "upsert"-ing
+	//  one HostedSession node.
+	HostedSessionUpsertOne struct {
+		create *HostedSessionCreate
+	}
+
+	// HostedSessionUpsert is the "OnConflict" setter.
+	HostedSessionUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *HostedSessionUpsert) SetUpdatedAt(v time.Time) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateUpdatedAt() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldUpdatedAt)
+	return u
+}
+
+// SetUserID sets the "user_id" field.
+func (u *HostedSessionUpsert) SetUserID(v uuid.UUID) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldUserID, v)
+	return u
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateUserID() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldUserID)
+	return u
+}
+
+// SetTemplateID sets the "template_id" field.
+func (u *HostedSessionUpsert) SetTemplateID(v uuid.UUID) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldTemplateID, v)
+	return u
+}
+
+// UpdateTemplateID sets the "template_id" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateTemplateID() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldTemplateID)
+	return u
+}
+
+// ClearTemplateID clears the value of the "template_id" field.
+func (u *HostedSessionUpsert) ClearTemplateID() *HostedSessionUpsert {
+	u.SetNull(hostedsession.FieldTemplateID)
+	return u
+}
+
+// SetProvider sets the "provider" field.
+func (u *HostedSessionUpsert) SetProvider(v string) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldProvider, v)
+	return u
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateProvider() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldProvider)
+	return u
+}
+
+// SetSessionID sets the "session_id" field.
+func (u *HostedSessionUpsert) SetSessionID(v string) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldSessionID, v)
+	return u
+}
+
+// UpdateSessionID sets the "session_id" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateSessionID() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldSessionID)
+	return u
+}
+
+// SetSessionToken sets the "session_token" field.
+func (u *HostedSessionUpsert) SetSessionToken(v string) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldSessionToken, v)
+	return u
+}
+
+// UpdateSessionToken sets the "session_token" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateSessionToken() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldSessionToken)
+	return u
+}
+
+// ClearSessionToken clears the value of the "session_token" field.
+func (u *HostedSessionUpsert) ClearSessionToken() *HostedSessionUpsert {
+	u.SetNull(hostedsession.FieldSessionToken)
+	return u
+}
+
+// SetVerificationURL sets the "verification_url" field.
+func (u *HostedSessionUpsert) SetVerificationURL(v string) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldVerificationURL, v)
+	return u
+}
+
+// UpdateVerificationURL sets the "verification_url" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateVerificationURL() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldVerificationURL)
+	return u
+}
+
+// SetVendorData sets the "vendor_data" field.
+func (u *HostedSessionUpsert) SetVendorData(v string) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldVendorData, v)
+	return u
+}
+
+// UpdateVendorData sets the "vendor_data" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateVendorData() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldVendorData)
+	return u
+}
+
+// ClearVendorData clears the value of the "vendor_data" field.
+func (u *HostedSessionUpsert) ClearVendorData() *HostedSessionUpsert {
+	u.SetNull(hostedsession.FieldVendorData)
+	return u
+}
+
+// SetStatus sets the "status" field.
+func (u *HostedSessionUpsert) SetStatus(v string) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldStatus, v)
+	return u
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateStatus() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldStatus)
+	return u
+}
+
+// SetDecision sets the "decision" field.
+func (u *HostedSessionUpsert) SetDecision(v string) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldDecision, v)
+	return u
+}
+
+// UpdateDecision sets the "decision" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateDecision() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldDecision)
+	return u
+}
+
+// ClearDecision clears the value of the "decision" field.
+func (u *HostedSessionUpsert) ClearDecision() *HostedSessionUpsert {
+	u.SetNull(hostedsession.FieldDecision)
+	return u
+}
+
+// SetReason sets the "reason" field.
+func (u *HostedSessionUpsert) SetReason(v string) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldReason, v)
+	return u
+}
+
+// UpdateReason sets the "reason" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateReason() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldReason)
+	return u
+}
+
+// ClearReason clears the value of the "reason" field.
+func (u *HostedSessionUpsert) ClearReason() *HostedSessionUpsert {
+	u.SetNull(hostedsession.FieldReason)
+	return u
+}
+
+// SetRiskScore sets the "risk_score" field.
+func (u *HostedSessionUpsert) SetRiskScore(v float64) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldRiskScore, v)
+	return u
+}
+
+// UpdateRiskScore sets the "risk_score" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateRiskScore() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldRiskScore)
+	return u
+}
+
+// AddRiskScore adds v to the "risk_score" field.
+func (u *HostedSessionUpsert) AddRiskScore(v float64) *HostedSessionUpsert {
+	u.Add(hostedsession.FieldRiskScore, v)
+	return u
+}
+
+// ClearRiskScore clears the value of the "risk_score" field.
+func (u *HostedSessionUpsert) ClearRiskScore() *HostedSessionUpsert {
+	u.SetNull(hostedsession.FieldRiskScore)
+	return u
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (u *HostedSessionUpsert) SetExpiresAt(v time.Time) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldExpiresAt, v)
+	return u
+}
+
+// UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateExpiresAt() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldExpiresAt)
+	return u
+}
+
+// ClearExpiresAt clears the value of the "expires_at" field.
+func (u *HostedSessionUpsert) ClearExpiresAt() *HostedSessionUpsert {
+	u.SetNull(hostedsession.FieldExpiresAt)
+	return u
+}
+
+// SetVerifiedAt sets the "verified_at" field.
+func (u *HostedSessionUpsert) SetVerifiedAt(v time.Time) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldVerifiedAt, v)
+	return u
+}
+
+// UpdateVerifiedAt sets the "verified_at" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateVerifiedAt() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldVerifiedAt)
+	return u
+}
+
+// ClearVerifiedAt clears the value of the "verified_at" field.
+func (u *HostedSessionUpsert) ClearVerifiedAt() *HostedSessionUpsert {
+	u.SetNull(hostedsession.FieldVerifiedAt)
+	return u
+}
+
+// SetDeclinedAt sets the "declined_at" field.
+func (u *HostedSessionUpsert) SetDeclinedAt(v time.Time) *HostedSessionUpsert {
+	u.Set(hostedsession.FieldDeclinedAt, v)
+	return u
+}
+
+// UpdateDeclinedAt sets the "declined_at" field to the value that was provided on create.
+func (u *HostedSessionUpsert) UpdateDeclinedAt() *HostedSessionUpsert {
+	u.SetExcluded(hostedsession.FieldDeclinedAt)
+	return u
+}
+
+// ClearDeclinedAt clears the value of the "declined_at" field.
+func (u *HostedSessionUpsert) ClearDeclinedAt() *HostedSessionUpsert {
+	u.SetNull(hostedsession.FieldDeclinedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.HostedSession.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(hostedsession.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *HostedSessionUpsertOne) UpdateNewValues() *HostedSessionUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(hostedsession.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(hostedsession.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.HostedSession.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *HostedSessionUpsertOne) Ignore() *HostedSessionUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *HostedSessionUpsertOne) DoNothing() *HostedSessionUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the HostedSessionCreate.OnConflict
+// documentation for more info.
+func (u *HostedSessionUpsertOne) Update(set func(*HostedSessionUpsert)) *HostedSessionUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&HostedSessionUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *HostedSessionUpsertOne) SetUpdatedAt(v time.Time) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateUpdatedAt() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserID sets the "user_id" field.
+func (u *HostedSessionUpsertOne) SetUserID(v uuid.UUID) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetUserID(v)
+	})
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateUserID() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateUserID()
+	})
+}
+
+// SetTemplateID sets the "template_id" field.
+func (u *HostedSessionUpsertOne) SetTemplateID(v uuid.UUID) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetTemplateID(v)
+	})
+}
+
+// UpdateTemplateID sets the "template_id" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateTemplateID() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateTemplateID()
+	})
+}
+
+// ClearTemplateID clears the value of the "template_id" field.
+func (u *HostedSessionUpsertOne) ClearTemplateID() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearTemplateID()
+	})
+}
+
+// SetProvider sets the "provider" field.
+func (u *HostedSessionUpsertOne) SetProvider(v string) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetProvider(v)
+	})
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateProvider() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateProvider()
+	})
+}
+
+// SetSessionID sets the "session_id" field.
+func (u *HostedSessionUpsertOne) SetSessionID(v string) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetSessionID(v)
+	})
+}
+
+// UpdateSessionID sets the "session_id" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateSessionID() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateSessionID()
+	})
+}
+
+// SetSessionToken sets the "session_token" field.
+func (u *HostedSessionUpsertOne) SetSessionToken(v string) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetSessionToken(v)
+	})
+}
+
+// UpdateSessionToken sets the "session_token" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateSessionToken() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateSessionToken()
+	})
+}
+
+// ClearSessionToken clears the value of the "session_token" field.
+func (u *HostedSessionUpsertOne) ClearSessionToken() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearSessionToken()
+	})
+}
+
+// SetVerificationURL sets the "verification_url" field.
+func (u *HostedSessionUpsertOne) SetVerificationURL(v string) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetVerificationURL(v)
+	})
+}
+
+// UpdateVerificationURL sets the "verification_url" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateVerificationURL() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateVerificationURL()
+	})
+}
+
+// SetVendorData sets the "vendor_data" field.
+func (u *HostedSessionUpsertOne) SetVendorData(v string) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetVendorData(v)
+	})
+}
+
+// UpdateVendorData sets the "vendor_data" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateVendorData() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateVendorData()
+	})
+}
+
+// ClearVendorData clears the value of the "vendor_data" field.
+func (u *HostedSessionUpsertOne) ClearVendorData() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearVendorData()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *HostedSessionUpsertOne) SetStatus(v string) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateStatus() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetDecision sets the "decision" field.
+func (u *HostedSessionUpsertOne) SetDecision(v string) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetDecision(v)
+	})
+}
+
+// UpdateDecision sets the "decision" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateDecision() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateDecision()
+	})
+}
+
+// ClearDecision clears the value of the "decision" field.
+func (u *HostedSessionUpsertOne) ClearDecision() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearDecision()
+	})
+}
+
+// SetReason sets the "reason" field.
+func (u *HostedSessionUpsertOne) SetReason(v string) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetReason(v)
+	})
+}
+
+// UpdateReason sets the "reason" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateReason() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateReason()
+	})
+}
+
+// ClearReason clears the value of the "reason" field.
+func (u *HostedSessionUpsertOne) ClearReason() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearReason()
+	})
+}
+
+// SetRiskScore sets the "risk_score" field.
+func (u *HostedSessionUpsertOne) SetRiskScore(v float64) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetRiskScore(v)
+	})
+}
+
+// AddRiskScore adds v to the "risk_score" field.
+func (u *HostedSessionUpsertOne) AddRiskScore(v float64) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.AddRiskScore(v)
+	})
+}
+
+// UpdateRiskScore sets the "risk_score" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateRiskScore() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateRiskScore()
+	})
+}
+
+// ClearRiskScore clears the value of the "risk_score" field.
+func (u *HostedSessionUpsertOne) ClearRiskScore() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearRiskScore()
+	})
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (u *HostedSessionUpsertOne) SetExpiresAt(v time.Time) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetExpiresAt(v)
+	})
+}
+
+// UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateExpiresAt() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateExpiresAt()
+	})
+}
+
+// ClearExpiresAt clears the value of the "expires_at" field.
+func (u *HostedSessionUpsertOne) ClearExpiresAt() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearExpiresAt()
+	})
+}
+
+// SetVerifiedAt sets the "verified_at" field.
+func (u *HostedSessionUpsertOne) SetVerifiedAt(v time.Time) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetVerifiedAt(v)
+	})
+}
+
+// UpdateVerifiedAt sets the "verified_at" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateVerifiedAt() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateVerifiedAt()
+	})
+}
+
+// ClearVerifiedAt clears the value of the "verified_at" field.
+func (u *HostedSessionUpsertOne) ClearVerifiedAt() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearVerifiedAt()
+	})
+}
+
+// SetDeclinedAt sets the "declined_at" field.
+func (u *HostedSessionUpsertOne) SetDeclinedAt(v time.Time) *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetDeclinedAt(v)
+	})
+}
+
+// UpdateDeclinedAt sets the "declined_at" field to the value that was provided on create.
+func (u *HostedSessionUpsertOne) UpdateDeclinedAt() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateDeclinedAt()
+	})
+}
+
+// ClearDeclinedAt clears the value of the "declined_at" field.
+func (u *HostedSessionUpsertOne) ClearDeclinedAt() *HostedSessionUpsertOne {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearDeclinedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *HostedSessionUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for HostedSessionCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *HostedSessionUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *HostedSessionUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: HostedSessionUpsertOne.ID is not supported by MySQL driver. Use HostedSessionUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *HostedSessionUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // HostedSessionCreateBulk is the builder for creating many HostedSession entities in bulk.
 type HostedSessionCreateBulk struct {
 	config
 	err      error
 	builders []*HostedSessionCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the HostedSession entities in the database.
@@ -527,6 +1190,7 @@ func (_c *HostedSessionCreateBulk) Save(ctx context.Context) ([]*HostedSession, 
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -573,6 +1237,403 @@ func (_c *HostedSessionCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *HostedSessionCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.HostedSession.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.HostedSessionUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *HostedSessionCreateBulk) OnConflict(opts ...sql.ConflictOption) *HostedSessionUpsertBulk {
+	_c.conflict = opts
+	return &HostedSessionUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.HostedSession.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *HostedSessionCreateBulk) OnConflictColumns(columns ...string) *HostedSessionUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &HostedSessionUpsertBulk{
+		create: _c,
+	}
+}
+
+// HostedSessionUpsertBulk is the builder for "upsert"-ing
+// a bulk of HostedSession nodes.
+type HostedSessionUpsertBulk struct {
+	create *HostedSessionCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.HostedSession.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(hostedsession.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *HostedSessionUpsertBulk) UpdateNewValues() *HostedSessionUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(hostedsession.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(hostedsession.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.HostedSession.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *HostedSessionUpsertBulk) Ignore() *HostedSessionUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *HostedSessionUpsertBulk) DoNothing() *HostedSessionUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the HostedSessionCreateBulk.OnConflict
+// documentation for more info.
+func (u *HostedSessionUpsertBulk) Update(set func(*HostedSessionUpsert)) *HostedSessionUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&HostedSessionUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *HostedSessionUpsertBulk) SetUpdatedAt(v time.Time) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateUpdatedAt() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserID sets the "user_id" field.
+func (u *HostedSessionUpsertBulk) SetUserID(v uuid.UUID) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetUserID(v)
+	})
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateUserID() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateUserID()
+	})
+}
+
+// SetTemplateID sets the "template_id" field.
+func (u *HostedSessionUpsertBulk) SetTemplateID(v uuid.UUID) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetTemplateID(v)
+	})
+}
+
+// UpdateTemplateID sets the "template_id" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateTemplateID() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateTemplateID()
+	})
+}
+
+// ClearTemplateID clears the value of the "template_id" field.
+func (u *HostedSessionUpsertBulk) ClearTemplateID() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearTemplateID()
+	})
+}
+
+// SetProvider sets the "provider" field.
+func (u *HostedSessionUpsertBulk) SetProvider(v string) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetProvider(v)
+	})
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateProvider() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateProvider()
+	})
+}
+
+// SetSessionID sets the "session_id" field.
+func (u *HostedSessionUpsertBulk) SetSessionID(v string) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetSessionID(v)
+	})
+}
+
+// UpdateSessionID sets the "session_id" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateSessionID() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateSessionID()
+	})
+}
+
+// SetSessionToken sets the "session_token" field.
+func (u *HostedSessionUpsertBulk) SetSessionToken(v string) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetSessionToken(v)
+	})
+}
+
+// UpdateSessionToken sets the "session_token" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateSessionToken() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateSessionToken()
+	})
+}
+
+// ClearSessionToken clears the value of the "session_token" field.
+func (u *HostedSessionUpsertBulk) ClearSessionToken() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearSessionToken()
+	})
+}
+
+// SetVerificationURL sets the "verification_url" field.
+func (u *HostedSessionUpsertBulk) SetVerificationURL(v string) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetVerificationURL(v)
+	})
+}
+
+// UpdateVerificationURL sets the "verification_url" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateVerificationURL() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateVerificationURL()
+	})
+}
+
+// SetVendorData sets the "vendor_data" field.
+func (u *HostedSessionUpsertBulk) SetVendorData(v string) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetVendorData(v)
+	})
+}
+
+// UpdateVendorData sets the "vendor_data" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateVendorData() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateVendorData()
+	})
+}
+
+// ClearVendorData clears the value of the "vendor_data" field.
+func (u *HostedSessionUpsertBulk) ClearVendorData() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearVendorData()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *HostedSessionUpsertBulk) SetStatus(v string) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateStatus() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetDecision sets the "decision" field.
+func (u *HostedSessionUpsertBulk) SetDecision(v string) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetDecision(v)
+	})
+}
+
+// UpdateDecision sets the "decision" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateDecision() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateDecision()
+	})
+}
+
+// ClearDecision clears the value of the "decision" field.
+func (u *HostedSessionUpsertBulk) ClearDecision() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearDecision()
+	})
+}
+
+// SetReason sets the "reason" field.
+func (u *HostedSessionUpsertBulk) SetReason(v string) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetReason(v)
+	})
+}
+
+// UpdateReason sets the "reason" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateReason() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateReason()
+	})
+}
+
+// ClearReason clears the value of the "reason" field.
+func (u *HostedSessionUpsertBulk) ClearReason() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearReason()
+	})
+}
+
+// SetRiskScore sets the "risk_score" field.
+func (u *HostedSessionUpsertBulk) SetRiskScore(v float64) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetRiskScore(v)
+	})
+}
+
+// AddRiskScore adds v to the "risk_score" field.
+func (u *HostedSessionUpsertBulk) AddRiskScore(v float64) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.AddRiskScore(v)
+	})
+}
+
+// UpdateRiskScore sets the "risk_score" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateRiskScore() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateRiskScore()
+	})
+}
+
+// ClearRiskScore clears the value of the "risk_score" field.
+func (u *HostedSessionUpsertBulk) ClearRiskScore() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearRiskScore()
+	})
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (u *HostedSessionUpsertBulk) SetExpiresAt(v time.Time) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetExpiresAt(v)
+	})
+}
+
+// UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateExpiresAt() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateExpiresAt()
+	})
+}
+
+// ClearExpiresAt clears the value of the "expires_at" field.
+func (u *HostedSessionUpsertBulk) ClearExpiresAt() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearExpiresAt()
+	})
+}
+
+// SetVerifiedAt sets the "verified_at" field.
+func (u *HostedSessionUpsertBulk) SetVerifiedAt(v time.Time) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetVerifiedAt(v)
+	})
+}
+
+// UpdateVerifiedAt sets the "verified_at" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateVerifiedAt() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateVerifiedAt()
+	})
+}
+
+// ClearVerifiedAt clears the value of the "verified_at" field.
+func (u *HostedSessionUpsertBulk) ClearVerifiedAt() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearVerifiedAt()
+	})
+}
+
+// SetDeclinedAt sets the "declined_at" field.
+func (u *HostedSessionUpsertBulk) SetDeclinedAt(v time.Time) *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.SetDeclinedAt(v)
+	})
+}
+
+// UpdateDeclinedAt sets the "declined_at" field to the value that was provided on create.
+func (u *HostedSessionUpsertBulk) UpdateDeclinedAt() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.UpdateDeclinedAt()
+	})
+}
+
+// ClearDeclinedAt clears the value of the "declined_at" field.
+func (u *HostedSessionUpsertBulk) ClearDeclinedAt() *HostedSessionUpsertBulk {
+	return u.Update(func(s *HostedSessionUpsert) {
+		s.ClearDeclinedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *HostedSessionUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the HostedSessionCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for HostedSessionCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *HostedSessionUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

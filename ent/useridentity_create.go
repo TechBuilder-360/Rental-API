@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/hostedsession"
@@ -21,6 +23,7 @@ type UserIdentityCreate struct {
 	config
 	mutation *UserIdentityMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -398,6 +401,7 @@ func (_c *UserIdentityCreate) createSpec() (*UserIdentity, *sqlgraph.CreateSpec)
 		_node = &UserIdentity{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(useridentity.Table, sqlgraph.NewFieldSpec(useridentity.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -503,11 +507,761 @@ func (_c *UserIdentityCreate) createSpec() (*UserIdentity, *sqlgraph.CreateSpec)
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.UserIdentity.Create().
+//		SetCreatedAt(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UserIdentityUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UserIdentityCreate) OnConflict(opts ...sql.ConflictOption) *UserIdentityUpsertOne {
+	_c.conflict = opts
+	return &UserIdentityUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.UserIdentity.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UserIdentityCreate) OnConflictColumns(columns ...string) *UserIdentityUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UserIdentityUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// UserIdentityUpsertOne is the builder for "upsert"-ing
+	//  one UserIdentity node.
+	UserIdentityUpsertOne struct {
+		create *UserIdentityCreate
+	}
+
+	// UserIdentityUpsert is the "OnConflict" setter.
+	UserIdentityUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UserIdentityUpsert) SetUpdatedAt(v time.Time) *UserIdentityUpsert {
+	u.Set(useridentity.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateUpdatedAt() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldUpdatedAt)
+	return u
+}
+
+// SetUserID sets the "user_id" field.
+func (u *UserIdentityUpsert) SetUserID(v uuid.UUID) *UserIdentityUpsert {
+	u.Set(useridentity.FieldUserID, v)
+	return u
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateUserID() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldUserID)
+	return u
+}
+
+// SetHostedSessionID sets the "hosted_session_id" field.
+func (u *UserIdentityUpsert) SetHostedSessionID(v uuid.UUID) *UserIdentityUpsert {
+	u.Set(useridentity.FieldHostedSessionID, v)
+	return u
+}
+
+// UpdateHostedSessionID sets the "hosted_session_id" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateHostedSessionID() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldHostedSessionID)
+	return u
+}
+
+// ClearHostedSessionID clears the value of the "hosted_session_id" field.
+func (u *UserIdentityUpsert) ClearHostedSessionID() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldHostedSessionID)
+	return u
+}
+
+// SetProvider sets the "provider" field.
+func (u *UserIdentityUpsert) SetProvider(v string) *UserIdentityUpsert {
+	u.Set(useridentity.FieldProvider, v)
+	return u
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateProvider() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldProvider)
+	return u
+}
+
+// SetFirstName sets the "first_name" field.
+func (u *UserIdentityUpsert) SetFirstName(v string) *UserIdentityUpsert {
+	u.Set(useridentity.FieldFirstName, v)
+	return u
+}
+
+// UpdateFirstName sets the "first_name" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateFirstName() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldFirstName)
+	return u
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (u *UserIdentityUpsert) ClearFirstName() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldFirstName)
+	return u
+}
+
+// SetLastName sets the "last_name" field.
+func (u *UserIdentityUpsert) SetLastName(v string) *UserIdentityUpsert {
+	u.Set(useridentity.FieldLastName, v)
+	return u
+}
+
+// UpdateLastName sets the "last_name" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateLastName() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldLastName)
+	return u
+}
+
+// ClearLastName clears the value of the "last_name" field.
+func (u *UserIdentityUpsert) ClearLastName() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldLastName)
+	return u
+}
+
+// SetDob sets the "dob" field.
+func (u *UserIdentityUpsert) SetDob(v time.Time) *UserIdentityUpsert {
+	u.Set(useridentity.FieldDob, v)
+	return u
+}
+
+// UpdateDob sets the "dob" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateDob() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldDob)
+	return u
+}
+
+// ClearDob clears the value of the "dob" field.
+func (u *UserIdentityUpsert) ClearDob() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldDob)
+	return u
+}
+
+// SetGender sets the "gender" field.
+func (u *UserIdentityUpsert) SetGender(v string) *UserIdentityUpsert {
+	u.Set(useridentity.FieldGender, v)
+	return u
+}
+
+// UpdateGender sets the "gender" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateGender() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldGender)
+	return u
+}
+
+// ClearGender clears the value of the "gender" field.
+func (u *UserIdentityUpsert) ClearGender() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldGender)
+	return u
+}
+
+// SetNationality sets the "nationality" field.
+func (u *UserIdentityUpsert) SetNationality(v string) *UserIdentityUpsert {
+	u.Set(useridentity.FieldNationality, v)
+	return u
+}
+
+// UpdateNationality sets the "nationality" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateNationality() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldNationality)
+	return u
+}
+
+// ClearNationality clears the value of the "nationality" field.
+func (u *UserIdentityUpsert) ClearNationality() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldNationality)
+	return u
+}
+
+// SetDocumentType sets the "document_type" field.
+func (u *UserIdentityUpsert) SetDocumentType(v string) *UserIdentityUpsert {
+	u.Set(useridentity.FieldDocumentType, v)
+	return u
+}
+
+// UpdateDocumentType sets the "document_type" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateDocumentType() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldDocumentType)
+	return u
+}
+
+// ClearDocumentType clears the value of the "document_type" field.
+func (u *UserIdentityUpsert) ClearDocumentType() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldDocumentType)
+	return u
+}
+
+// SetDocumentNumber sets the "document_number" field.
+func (u *UserIdentityUpsert) SetDocumentNumber(v string) *UserIdentityUpsert {
+	u.Set(useridentity.FieldDocumentNumber, v)
+	return u
+}
+
+// UpdateDocumentNumber sets the "document_number" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateDocumentNumber() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldDocumentNumber)
+	return u
+}
+
+// ClearDocumentNumber clears the value of the "document_number" field.
+func (u *UserIdentityUpsert) ClearDocumentNumber() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldDocumentNumber)
+	return u
+}
+
+// SetDocumentCountry sets the "document_country" field.
+func (u *UserIdentityUpsert) SetDocumentCountry(v string) *UserIdentityUpsert {
+	u.Set(useridentity.FieldDocumentCountry, v)
+	return u
+}
+
+// UpdateDocumentCountry sets the "document_country" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateDocumentCountry() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldDocumentCountry)
+	return u
+}
+
+// ClearDocumentCountry clears the value of the "document_country" field.
+func (u *UserIdentityUpsert) ClearDocumentCountry() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldDocumentCountry)
+	return u
+}
+
+// SetDocumentExpiration sets the "document_expiration" field.
+func (u *UserIdentityUpsert) SetDocumentExpiration(v time.Time) *UserIdentityUpsert {
+	u.Set(useridentity.FieldDocumentExpiration, v)
+	return u
+}
+
+// UpdateDocumentExpiration sets the "document_expiration" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateDocumentExpiration() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldDocumentExpiration)
+	return u
+}
+
+// ClearDocumentExpiration clears the value of the "document_expiration" field.
+func (u *UserIdentityUpsert) ClearDocumentExpiration() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldDocumentExpiration)
+	return u
+}
+
+// SetAddress sets the "address" field.
+func (u *UserIdentityUpsert) SetAddress(v string) *UserIdentityUpsert {
+	u.Set(useridentity.FieldAddress, v)
+	return u
+}
+
+// UpdateAddress sets the "address" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateAddress() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldAddress)
+	return u
+}
+
+// ClearAddress clears the value of the "address" field.
+func (u *UserIdentityUpsert) ClearAddress() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldAddress)
+	return u
+}
+
+// SetIsVerified sets the "is_verified" field.
+func (u *UserIdentityUpsert) SetIsVerified(v bool) *UserIdentityUpsert {
+	u.Set(useridentity.FieldIsVerified, v)
+	return u
+}
+
+// UpdateIsVerified sets the "is_verified" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateIsVerified() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldIsVerified)
+	return u
+}
+
+// SetVerifiedAt sets the "verified_at" field.
+func (u *UserIdentityUpsert) SetVerifiedAt(v time.Time) *UserIdentityUpsert {
+	u.Set(useridentity.FieldVerifiedAt, v)
+	return u
+}
+
+// UpdateVerifiedAt sets the "verified_at" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateVerifiedAt() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldVerifiedAt)
+	return u
+}
+
+// ClearVerifiedAt clears the value of the "verified_at" field.
+func (u *UserIdentityUpsert) ClearVerifiedAt() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldVerifiedAt)
+	return u
+}
+
+// SetRawData sets the "raw_data" field.
+func (u *UserIdentityUpsert) SetRawData(v map[string]interface{}) *UserIdentityUpsert {
+	u.Set(useridentity.FieldRawData, v)
+	return u
+}
+
+// UpdateRawData sets the "raw_data" field to the value that was provided on create.
+func (u *UserIdentityUpsert) UpdateRawData() *UserIdentityUpsert {
+	u.SetExcluded(useridentity.FieldRawData)
+	return u
+}
+
+// ClearRawData clears the value of the "raw_data" field.
+func (u *UserIdentityUpsert) ClearRawData() *UserIdentityUpsert {
+	u.SetNull(useridentity.FieldRawData)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.UserIdentity.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(useridentity.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *UserIdentityUpsertOne) UpdateNewValues() *UserIdentityUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(useridentity.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(useridentity.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.UserIdentity.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *UserIdentityUpsertOne) Ignore() *UserIdentityUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UserIdentityUpsertOne) DoNothing() *UserIdentityUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UserIdentityCreate.OnConflict
+// documentation for more info.
+func (u *UserIdentityUpsertOne) Update(set func(*UserIdentityUpsert)) *UserIdentityUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UserIdentityUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UserIdentityUpsertOne) SetUpdatedAt(v time.Time) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateUpdatedAt() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserID sets the "user_id" field.
+func (u *UserIdentityUpsertOne) SetUserID(v uuid.UUID) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetUserID(v)
+	})
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateUserID() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateUserID()
+	})
+}
+
+// SetHostedSessionID sets the "hosted_session_id" field.
+func (u *UserIdentityUpsertOne) SetHostedSessionID(v uuid.UUID) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetHostedSessionID(v)
+	})
+}
+
+// UpdateHostedSessionID sets the "hosted_session_id" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateHostedSessionID() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateHostedSessionID()
+	})
+}
+
+// ClearHostedSessionID clears the value of the "hosted_session_id" field.
+func (u *UserIdentityUpsertOne) ClearHostedSessionID() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearHostedSessionID()
+	})
+}
+
+// SetProvider sets the "provider" field.
+func (u *UserIdentityUpsertOne) SetProvider(v string) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetProvider(v)
+	})
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateProvider() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateProvider()
+	})
+}
+
+// SetFirstName sets the "first_name" field.
+func (u *UserIdentityUpsertOne) SetFirstName(v string) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetFirstName(v)
+	})
+}
+
+// UpdateFirstName sets the "first_name" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateFirstName() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateFirstName()
+	})
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (u *UserIdentityUpsertOne) ClearFirstName() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearFirstName()
+	})
+}
+
+// SetLastName sets the "last_name" field.
+func (u *UserIdentityUpsertOne) SetLastName(v string) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetLastName(v)
+	})
+}
+
+// UpdateLastName sets the "last_name" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateLastName() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateLastName()
+	})
+}
+
+// ClearLastName clears the value of the "last_name" field.
+func (u *UserIdentityUpsertOne) ClearLastName() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearLastName()
+	})
+}
+
+// SetDob sets the "dob" field.
+func (u *UserIdentityUpsertOne) SetDob(v time.Time) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDob(v)
+	})
+}
+
+// UpdateDob sets the "dob" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateDob() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDob()
+	})
+}
+
+// ClearDob clears the value of the "dob" field.
+func (u *UserIdentityUpsertOne) ClearDob() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDob()
+	})
+}
+
+// SetGender sets the "gender" field.
+func (u *UserIdentityUpsertOne) SetGender(v string) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetGender(v)
+	})
+}
+
+// UpdateGender sets the "gender" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateGender() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateGender()
+	})
+}
+
+// ClearGender clears the value of the "gender" field.
+func (u *UserIdentityUpsertOne) ClearGender() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearGender()
+	})
+}
+
+// SetNationality sets the "nationality" field.
+func (u *UserIdentityUpsertOne) SetNationality(v string) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetNationality(v)
+	})
+}
+
+// UpdateNationality sets the "nationality" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateNationality() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateNationality()
+	})
+}
+
+// ClearNationality clears the value of the "nationality" field.
+func (u *UserIdentityUpsertOne) ClearNationality() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearNationality()
+	})
+}
+
+// SetDocumentType sets the "document_type" field.
+func (u *UserIdentityUpsertOne) SetDocumentType(v string) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDocumentType(v)
+	})
+}
+
+// UpdateDocumentType sets the "document_type" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateDocumentType() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDocumentType()
+	})
+}
+
+// ClearDocumentType clears the value of the "document_type" field.
+func (u *UserIdentityUpsertOne) ClearDocumentType() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDocumentType()
+	})
+}
+
+// SetDocumentNumber sets the "document_number" field.
+func (u *UserIdentityUpsertOne) SetDocumentNumber(v string) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDocumentNumber(v)
+	})
+}
+
+// UpdateDocumentNumber sets the "document_number" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateDocumentNumber() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDocumentNumber()
+	})
+}
+
+// ClearDocumentNumber clears the value of the "document_number" field.
+func (u *UserIdentityUpsertOne) ClearDocumentNumber() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDocumentNumber()
+	})
+}
+
+// SetDocumentCountry sets the "document_country" field.
+func (u *UserIdentityUpsertOne) SetDocumentCountry(v string) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDocumentCountry(v)
+	})
+}
+
+// UpdateDocumentCountry sets the "document_country" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateDocumentCountry() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDocumentCountry()
+	})
+}
+
+// ClearDocumentCountry clears the value of the "document_country" field.
+func (u *UserIdentityUpsertOne) ClearDocumentCountry() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDocumentCountry()
+	})
+}
+
+// SetDocumentExpiration sets the "document_expiration" field.
+func (u *UserIdentityUpsertOne) SetDocumentExpiration(v time.Time) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDocumentExpiration(v)
+	})
+}
+
+// UpdateDocumentExpiration sets the "document_expiration" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateDocumentExpiration() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDocumentExpiration()
+	})
+}
+
+// ClearDocumentExpiration clears the value of the "document_expiration" field.
+func (u *UserIdentityUpsertOne) ClearDocumentExpiration() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDocumentExpiration()
+	})
+}
+
+// SetAddress sets the "address" field.
+func (u *UserIdentityUpsertOne) SetAddress(v string) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetAddress(v)
+	})
+}
+
+// UpdateAddress sets the "address" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateAddress() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateAddress()
+	})
+}
+
+// ClearAddress clears the value of the "address" field.
+func (u *UserIdentityUpsertOne) ClearAddress() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearAddress()
+	})
+}
+
+// SetIsVerified sets the "is_verified" field.
+func (u *UserIdentityUpsertOne) SetIsVerified(v bool) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetIsVerified(v)
+	})
+}
+
+// UpdateIsVerified sets the "is_verified" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateIsVerified() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateIsVerified()
+	})
+}
+
+// SetVerifiedAt sets the "verified_at" field.
+func (u *UserIdentityUpsertOne) SetVerifiedAt(v time.Time) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetVerifiedAt(v)
+	})
+}
+
+// UpdateVerifiedAt sets the "verified_at" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateVerifiedAt() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateVerifiedAt()
+	})
+}
+
+// ClearVerifiedAt clears the value of the "verified_at" field.
+func (u *UserIdentityUpsertOne) ClearVerifiedAt() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearVerifiedAt()
+	})
+}
+
+// SetRawData sets the "raw_data" field.
+func (u *UserIdentityUpsertOne) SetRawData(v map[string]interface{}) *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetRawData(v)
+	})
+}
+
+// UpdateRawData sets the "raw_data" field to the value that was provided on create.
+func (u *UserIdentityUpsertOne) UpdateRawData() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateRawData()
+	})
+}
+
+// ClearRawData clears the value of the "raw_data" field.
+func (u *UserIdentityUpsertOne) ClearRawData() *UserIdentityUpsertOne {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearRawData()
+	})
+}
+
+// Exec executes the query.
+func (u *UserIdentityUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UserIdentityCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UserIdentityUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *UserIdentityUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: UserIdentityUpsertOne.ID is not supported by MySQL driver. Use UserIdentityUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *UserIdentityUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // UserIdentityCreateBulk is the builder for creating many UserIdentity entities in bulk.
 type UserIdentityCreateBulk struct {
 	config
 	err      error
 	builders []*UserIdentityCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the UserIdentity entities in the database.
@@ -537,6 +1291,7 @@ func (_c *UserIdentityCreateBulk) Save(ctx context.Context) ([]*UserIdentity, er
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -583,6 +1338,452 @@ func (_c *UserIdentityCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *UserIdentityCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.UserIdentity.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UserIdentityUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UserIdentityCreateBulk) OnConflict(opts ...sql.ConflictOption) *UserIdentityUpsertBulk {
+	_c.conflict = opts
+	return &UserIdentityUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.UserIdentity.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UserIdentityCreateBulk) OnConflictColumns(columns ...string) *UserIdentityUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UserIdentityUpsertBulk{
+		create: _c,
+	}
+}
+
+// UserIdentityUpsertBulk is the builder for "upsert"-ing
+// a bulk of UserIdentity nodes.
+type UserIdentityUpsertBulk struct {
+	create *UserIdentityCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.UserIdentity.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(useridentity.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *UserIdentityUpsertBulk) UpdateNewValues() *UserIdentityUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(useridentity.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(useridentity.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.UserIdentity.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *UserIdentityUpsertBulk) Ignore() *UserIdentityUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UserIdentityUpsertBulk) DoNothing() *UserIdentityUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UserIdentityCreateBulk.OnConflict
+// documentation for more info.
+func (u *UserIdentityUpsertBulk) Update(set func(*UserIdentityUpsert)) *UserIdentityUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UserIdentityUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UserIdentityUpsertBulk) SetUpdatedAt(v time.Time) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateUpdatedAt() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserID sets the "user_id" field.
+func (u *UserIdentityUpsertBulk) SetUserID(v uuid.UUID) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetUserID(v)
+	})
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateUserID() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateUserID()
+	})
+}
+
+// SetHostedSessionID sets the "hosted_session_id" field.
+func (u *UserIdentityUpsertBulk) SetHostedSessionID(v uuid.UUID) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetHostedSessionID(v)
+	})
+}
+
+// UpdateHostedSessionID sets the "hosted_session_id" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateHostedSessionID() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateHostedSessionID()
+	})
+}
+
+// ClearHostedSessionID clears the value of the "hosted_session_id" field.
+func (u *UserIdentityUpsertBulk) ClearHostedSessionID() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearHostedSessionID()
+	})
+}
+
+// SetProvider sets the "provider" field.
+func (u *UserIdentityUpsertBulk) SetProvider(v string) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetProvider(v)
+	})
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateProvider() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateProvider()
+	})
+}
+
+// SetFirstName sets the "first_name" field.
+func (u *UserIdentityUpsertBulk) SetFirstName(v string) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetFirstName(v)
+	})
+}
+
+// UpdateFirstName sets the "first_name" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateFirstName() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateFirstName()
+	})
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (u *UserIdentityUpsertBulk) ClearFirstName() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearFirstName()
+	})
+}
+
+// SetLastName sets the "last_name" field.
+func (u *UserIdentityUpsertBulk) SetLastName(v string) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetLastName(v)
+	})
+}
+
+// UpdateLastName sets the "last_name" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateLastName() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateLastName()
+	})
+}
+
+// ClearLastName clears the value of the "last_name" field.
+func (u *UserIdentityUpsertBulk) ClearLastName() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearLastName()
+	})
+}
+
+// SetDob sets the "dob" field.
+func (u *UserIdentityUpsertBulk) SetDob(v time.Time) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDob(v)
+	})
+}
+
+// UpdateDob sets the "dob" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateDob() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDob()
+	})
+}
+
+// ClearDob clears the value of the "dob" field.
+func (u *UserIdentityUpsertBulk) ClearDob() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDob()
+	})
+}
+
+// SetGender sets the "gender" field.
+func (u *UserIdentityUpsertBulk) SetGender(v string) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetGender(v)
+	})
+}
+
+// UpdateGender sets the "gender" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateGender() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateGender()
+	})
+}
+
+// ClearGender clears the value of the "gender" field.
+func (u *UserIdentityUpsertBulk) ClearGender() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearGender()
+	})
+}
+
+// SetNationality sets the "nationality" field.
+func (u *UserIdentityUpsertBulk) SetNationality(v string) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetNationality(v)
+	})
+}
+
+// UpdateNationality sets the "nationality" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateNationality() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateNationality()
+	})
+}
+
+// ClearNationality clears the value of the "nationality" field.
+func (u *UserIdentityUpsertBulk) ClearNationality() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearNationality()
+	})
+}
+
+// SetDocumentType sets the "document_type" field.
+func (u *UserIdentityUpsertBulk) SetDocumentType(v string) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDocumentType(v)
+	})
+}
+
+// UpdateDocumentType sets the "document_type" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateDocumentType() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDocumentType()
+	})
+}
+
+// ClearDocumentType clears the value of the "document_type" field.
+func (u *UserIdentityUpsertBulk) ClearDocumentType() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDocumentType()
+	})
+}
+
+// SetDocumentNumber sets the "document_number" field.
+func (u *UserIdentityUpsertBulk) SetDocumentNumber(v string) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDocumentNumber(v)
+	})
+}
+
+// UpdateDocumentNumber sets the "document_number" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateDocumentNumber() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDocumentNumber()
+	})
+}
+
+// ClearDocumentNumber clears the value of the "document_number" field.
+func (u *UserIdentityUpsertBulk) ClearDocumentNumber() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDocumentNumber()
+	})
+}
+
+// SetDocumentCountry sets the "document_country" field.
+func (u *UserIdentityUpsertBulk) SetDocumentCountry(v string) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDocumentCountry(v)
+	})
+}
+
+// UpdateDocumentCountry sets the "document_country" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateDocumentCountry() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDocumentCountry()
+	})
+}
+
+// ClearDocumentCountry clears the value of the "document_country" field.
+func (u *UserIdentityUpsertBulk) ClearDocumentCountry() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDocumentCountry()
+	})
+}
+
+// SetDocumentExpiration sets the "document_expiration" field.
+func (u *UserIdentityUpsertBulk) SetDocumentExpiration(v time.Time) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetDocumentExpiration(v)
+	})
+}
+
+// UpdateDocumentExpiration sets the "document_expiration" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateDocumentExpiration() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateDocumentExpiration()
+	})
+}
+
+// ClearDocumentExpiration clears the value of the "document_expiration" field.
+func (u *UserIdentityUpsertBulk) ClearDocumentExpiration() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearDocumentExpiration()
+	})
+}
+
+// SetAddress sets the "address" field.
+func (u *UserIdentityUpsertBulk) SetAddress(v string) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetAddress(v)
+	})
+}
+
+// UpdateAddress sets the "address" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateAddress() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateAddress()
+	})
+}
+
+// ClearAddress clears the value of the "address" field.
+func (u *UserIdentityUpsertBulk) ClearAddress() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearAddress()
+	})
+}
+
+// SetIsVerified sets the "is_verified" field.
+func (u *UserIdentityUpsertBulk) SetIsVerified(v bool) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetIsVerified(v)
+	})
+}
+
+// UpdateIsVerified sets the "is_verified" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateIsVerified() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateIsVerified()
+	})
+}
+
+// SetVerifiedAt sets the "verified_at" field.
+func (u *UserIdentityUpsertBulk) SetVerifiedAt(v time.Time) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetVerifiedAt(v)
+	})
+}
+
+// UpdateVerifiedAt sets the "verified_at" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateVerifiedAt() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateVerifiedAt()
+	})
+}
+
+// ClearVerifiedAt clears the value of the "verified_at" field.
+func (u *UserIdentityUpsertBulk) ClearVerifiedAt() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearVerifiedAt()
+	})
+}
+
+// SetRawData sets the "raw_data" field.
+func (u *UserIdentityUpsertBulk) SetRawData(v map[string]interface{}) *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.SetRawData(v)
+	})
+}
+
+// UpdateRawData sets the "raw_data" field to the value that was provided on create.
+func (u *UserIdentityUpsertBulk) UpdateRawData() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.UpdateRawData()
+	})
+}
+
+// ClearRawData clears the value of the "raw_data" field.
+func (u *UserIdentityUpsertBulk) ClearRawData() *UserIdentityUpsertBulk {
+	return u.Update(func(s *UserIdentityUpsert) {
+		s.ClearRawData()
+	})
+}
+
+// Exec executes the query.
+func (u *UserIdentityUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the UserIdentityCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UserIdentityCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UserIdentityUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

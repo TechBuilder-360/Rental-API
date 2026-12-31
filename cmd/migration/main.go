@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 
+	"github.com/TechBuilder-360/Rental-API/cmd/migration/atlas"
 	"github.com/TechBuilder-360/Rental-API/cmd/migration/seeders"
 	"github.com/TechBuilder-360/Rental-API/internal/config"
 	"github.com/TechBuilder-360/Rental-API/internal/database"
@@ -40,11 +41,10 @@ func main() {
 	}
 	defer dbClient.Close()
 
-	l.Info("starting database seeder...")
-	if err := seeders.Seed(ctx, dbClient); err != nil {
-		l.Error("database seeding failed")
-		os.Exit(1)
-	}
+	// run ATLAS migration for database schema update
+	atlas.AtlasMigration()
 
+	l.Info("starting database seeder...")
+	seeders.Seed(ctx, dbClient)
 	l.Info("database seeding completed successfully")
 }

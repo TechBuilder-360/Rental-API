@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/unit"
@@ -20,6 +22,7 @@ type UnitPricingCreate struct {
 	config
 	mutation *UnitPricingMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -262,6 +265,7 @@ func (_c *UnitPricingCreate) createSpec() (*UnitPricing, *sqlgraph.CreateSpec) {
 		_node = &UnitPricing{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(unitpricing.Table, sqlgraph.NewFieldSpec(unitpricing.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -318,11 +322,384 @@ func (_c *UnitPricingCreate) createSpec() (*UnitPricing, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.UnitPricing.Create().
+//		SetCreatedAt(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UnitPricingUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UnitPricingCreate) OnConflict(opts ...sql.ConflictOption) *UnitPricingUpsertOne {
+	_c.conflict = opts
+	return &UnitPricingUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.UnitPricing.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UnitPricingCreate) OnConflictColumns(columns ...string) *UnitPricingUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UnitPricingUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// UnitPricingUpsertOne is the builder for "upsert"-ing
+	//  one UnitPricing node.
+	UnitPricingUpsertOne struct {
+		create *UnitPricingCreate
+	}
+
+	// UnitPricingUpsert is the "OnConflict" setter.
+	UnitPricingUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UnitPricingUpsert) SetUpdatedAt(v time.Time) *UnitPricingUpsert {
+	u.Set(unitpricing.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UnitPricingUpsert) UpdateUpdatedAt() *UnitPricingUpsert {
+	u.SetExcluded(unitpricing.FieldUpdatedAt)
+	return u
+}
+
+// SetUnitID sets the "unit_id" field.
+func (u *UnitPricingUpsert) SetUnitID(v uuid.UUID) *UnitPricingUpsert {
+	u.Set(unitpricing.FieldUnitID, v)
+	return u
+}
+
+// UpdateUnitID sets the "unit_id" field to the value that was provided on create.
+func (u *UnitPricingUpsert) UpdateUnitID() *UnitPricingUpsert {
+	u.SetExcluded(unitpricing.FieldUnitID)
+	return u
+}
+
+// SetAmount sets the "amount" field.
+func (u *UnitPricingUpsert) SetAmount(v float64) *UnitPricingUpsert {
+	u.Set(unitpricing.FieldAmount, v)
+	return u
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *UnitPricingUpsert) UpdateAmount() *UnitPricingUpsert {
+	u.SetExcluded(unitpricing.FieldAmount)
+	return u
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *UnitPricingUpsert) AddAmount(v float64) *UnitPricingUpsert {
+	u.Add(unitpricing.FieldAmount, v)
+	return u
+}
+
+// SetCurrency sets the "currency" field.
+func (u *UnitPricingUpsert) SetCurrency(v string) *UnitPricingUpsert {
+	u.Set(unitpricing.FieldCurrency, v)
+	return u
+}
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *UnitPricingUpsert) UpdateCurrency() *UnitPricingUpsert {
+	u.SetExcluded(unitpricing.FieldCurrency)
+	return u
+}
+
+// SetBillingFrequency sets the "billing_frequency" field.
+func (u *UnitPricingUpsert) SetBillingFrequency(v unitpricing.BillingFrequency) *UnitPricingUpsert {
+	u.Set(unitpricing.FieldBillingFrequency, v)
+	return u
+}
+
+// UpdateBillingFrequency sets the "billing_frequency" field to the value that was provided on create.
+func (u *UnitPricingUpsert) UpdateBillingFrequency() *UnitPricingUpsert {
+	u.SetExcluded(unitpricing.FieldBillingFrequency)
+	return u
+}
+
+// SetEffectiveFrom sets the "effective_from" field.
+func (u *UnitPricingUpsert) SetEffectiveFrom(v time.Time) *UnitPricingUpsert {
+	u.Set(unitpricing.FieldEffectiveFrom, v)
+	return u
+}
+
+// UpdateEffectiveFrom sets the "effective_from" field to the value that was provided on create.
+func (u *UnitPricingUpsert) UpdateEffectiveFrom() *UnitPricingUpsert {
+	u.SetExcluded(unitpricing.FieldEffectiveFrom)
+	return u
+}
+
+// SetEffectiveTo sets the "effective_to" field.
+func (u *UnitPricingUpsert) SetEffectiveTo(v time.Time) *UnitPricingUpsert {
+	u.Set(unitpricing.FieldEffectiveTo, v)
+	return u
+}
+
+// UpdateEffectiveTo sets the "effective_to" field to the value that was provided on create.
+func (u *UnitPricingUpsert) UpdateEffectiveTo() *UnitPricingUpsert {
+	u.SetExcluded(unitpricing.FieldEffectiveTo)
+	return u
+}
+
+// ClearEffectiveTo clears the value of the "effective_to" field.
+func (u *UnitPricingUpsert) ClearEffectiveTo() *UnitPricingUpsert {
+	u.SetNull(unitpricing.FieldEffectiveTo)
+	return u
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *UnitPricingUpsert) SetIsActive(v bool) *UnitPricingUpsert {
+	u.Set(unitpricing.FieldIsActive, v)
+	return u
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *UnitPricingUpsert) UpdateIsActive() *UnitPricingUpsert {
+	u.SetExcluded(unitpricing.FieldIsActive)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.UnitPricing.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(unitpricing.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *UnitPricingUpsertOne) UpdateNewValues() *UnitPricingUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(unitpricing.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(unitpricing.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.UnitPricing.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *UnitPricingUpsertOne) Ignore() *UnitPricingUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UnitPricingUpsertOne) DoNothing() *UnitPricingUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UnitPricingCreate.OnConflict
+// documentation for more info.
+func (u *UnitPricingUpsertOne) Update(set func(*UnitPricingUpsert)) *UnitPricingUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UnitPricingUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UnitPricingUpsertOne) SetUpdatedAt(v time.Time) *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UnitPricingUpsertOne) UpdateUpdatedAt() *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUnitID sets the "unit_id" field.
+func (u *UnitPricingUpsertOne) SetUnitID(v uuid.UUID) *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetUnitID(v)
+	})
+}
+
+// UpdateUnitID sets the "unit_id" field to the value that was provided on create.
+func (u *UnitPricingUpsertOne) UpdateUnitID() *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateUnitID()
+	})
+}
+
+// SetAmount sets the "amount" field.
+func (u *UnitPricingUpsertOne) SetAmount(v float64) *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetAmount(v)
+	})
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *UnitPricingUpsertOne) AddAmount(v float64) *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.AddAmount(v)
+	})
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *UnitPricingUpsertOne) UpdateAmount() *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateAmount()
+	})
+}
+
+// SetCurrency sets the "currency" field.
+func (u *UnitPricingUpsertOne) SetCurrency(v string) *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetCurrency(v)
+	})
+}
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *UnitPricingUpsertOne) UpdateCurrency() *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateCurrency()
+	})
+}
+
+// SetBillingFrequency sets the "billing_frequency" field.
+func (u *UnitPricingUpsertOne) SetBillingFrequency(v unitpricing.BillingFrequency) *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetBillingFrequency(v)
+	})
+}
+
+// UpdateBillingFrequency sets the "billing_frequency" field to the value that was provided on create.
+func (u *UnitPricingUpsertOne) UpdateBillingFrequency() *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateBillingFrequency()
+	})
+}
+
+// SetEffectiveFrom sets the "effective_from" field.
+func (u *UnitPricingUpsertOne) SetEffectiveFrom(v time.Time) *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetEffectiveFrom(v)
+	})
+}
+
+// UpdateEffectiveFrom sets the "effective_from" field to the value that was provided on create.
+func (u *UnitPricingUpsertOne) UpdateEffectiveFrom() *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateEffectiveFrom()
+	})
+}
+
+// SetEffectiveTo sets the "effective_to" field.
+func (u *UnitPricingUpsertOne) SetEffectiveTo(v time.Time) *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetEffectiveTo(v)
+	})
+}
+
+// UpdateEffectiveTo sets the "effective_to" field to the value that was provided on create.
+func (u *UnitPricingUpsertOne) UpdateEffectiveTo() *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateEffectiveTo()
+	})
+}
+
+// ClearEffectiveTo clears the value of the "effective_to" field.
+func (u *UnitPricingUpsertOne) ClearEffectiveTo() *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.ClearEffectiveTo()
+	})
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *UnitPricingUpsertOne) SetIsActive(v bool) *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetIsActive(v)
+	})
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *UnitPricingUpsertOne) UpdateIsActive() *UnitPricingUpsertOne {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateIsActive()
+	})
+}
+
+// Exec executes the query.
+func (u *UnitPricingUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UnitPricingCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UnitPricingUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *UnitPricingUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: UnitPricingUpsertOne.ID is not supported by MySQL driver. Use UnitPricingUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *UnitPricingUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // UnitPricingCreateBulk is the builder for creating many UnitPricing entities in bulk.
 type UnitPricingCreateBulk struct {
 	config
 	err      error
 	builders []*UnitPricingCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the UnitPricing entities in the database.
@@ -352,6 +729,7 @@ func (_c *UnitPricingCreateBulk) Save(ctx context.Context) ([]*UnitPricing, erro
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -398,6 +776,249 @@ func (_c *UnitPricingCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *UnitPricingCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.UnitPricing.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UnitPricingUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UnitPricingCreateBulk) OnConflict(opts ...sql.ConflictOption) *UnitPricingUpsertBulk {
+	_c.conflict = opts
+	return &UnitPricingUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.UnitPricing.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UnitPricingCreateBulk) OnConflictColumns(columns ...string) *UnitPricingUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UnitPricingUpsertBulk{
+		create: _c,
+	}
+}
+
+// UnitPricingUpsertBulk is the builder for "upsert"-ing
+// a bulk of UnitPricing nodes.
+type UnitPricingUpsertBulk struct {
+	create *UnitPricingCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.UnitPricing.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(unitpricing.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *UnitPricingUpsertBulk) UpdateNewValues() *UnitPricingUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(unitpricing.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(unitpricing.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.UnitPricing.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *UnitPricingUpsertBulk) Ignore() *UnitPricingUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UnitPricingUpsertBulk) DoNothing() *UnitPricingUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UnitPricingCreateBulk.OnConflict
+// documentation for more info.
+func (u *UnitPricingUpsertBulk) Update(set func(*UnitPricingUpsert)) *UnitPricingUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UnitPricingUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UnitPricingUpsertBulk) SetUpdatedAt(v time.Time) *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UnitPricingUpsertBulk) UpdateUpdatedAt() *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUnitID sets the "unit_id" field.
+func (u *UnitPricingUpsertBulk) SetUnitID(v uuid.UUID) *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetUnitID(v)
+	})
+}
+
+// UpdateUnitID sets the "unit_id" field to the value that was provided on create.
+func (u *UnitPricingUpsertBulk) UpdateUnitID() *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateUnitID()
+	})
+}
+
+// SetAmount sets the "amount" field.
+func (u *UnitPricingUpsertBulk) SetAmount(v float64) *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetAmount(v)
+	})
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *UnitPricingUpsertBulk) AddAmount(v float64) *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.AddAmount(v)
+	})
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *UnitPricingUpsertBulk) UpdateAmount() *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateAmount()
+	})
+}
+
+// SetCurrency sets the "currency" field.
+func (u *UnitPricingUpsertBulk) SetCurrency(v string) *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetCurrency(v)
+	})
+}
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *UnitPricingUpsertBulk) UpdateCurrency() *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateCurrency()
+	})
+}
+
+// SetBillingFrequency sets the "billing_frequency" field.
+func (u *UnitPricingUpsertBulk) SetBillingFrequency(v unitpricing.BillingFrequency) *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetBillingFrequency(v)
+	})
+}
+
+// UpdateBillingFrequency sets the "billing_frequency" field to the value that was provided on create.
+func (u *UnitPricingUpsertBulk) UpdateBillingFrequency() *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateBillingFrequency()
+	})
+}
+
+// SetEffectiveFrom sets the "effective_from" field.
+func (u *UnitPricingUpsertBulk) SetEffectiveFrom(v time.Time) *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetEffectiveFrom(v)
+	})
+}
+
+// UpdateEffectiveFrom sets the "effective_from" field to the value that was provided on create.
+func (u *UnitPricingUpsertBulk) UpdateEffectiveFrom() *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateEffectiveFrom()
+	})
+}
+
+// SetEffectiveTo sets the "effective_to" field.
+func (u *UnitPricingUpsertBulk) SetEffectiveTo(v time.Time) *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetEffectiveTo(v)
+	})
+}
+
+// UpdateEffectiveTo sets the "effective_to" field to the value that was provided on create.
+func (u *UnitPricingUpsertBulk) UpdateEffectiveTo() *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateEffectiveTo()
+	})
+}
+
+// ClearEffectiveTo clears the value of the "effective_to" field.
+func (u *UnitPricingUpsertBulk) ClearEffectiveTo() *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.ClearEffectiveTo()
+	})
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *UnitPricingUpsertBulk) SetIsActive(v bool) *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.SetIsActive(v)
+	})
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *UnitPricingUpsertBulk) UpdateIsActive() *UnitPricingUpsertBulk {
+	return u.Update(func(s *UnitPricingUpsert) {
+		s.UpdateIsActive()
+	})
+}
+
+// Exec executes the query.
+func (u *UnitPricingUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the UnitPricingCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UnitPricingCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UnitPricingUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
