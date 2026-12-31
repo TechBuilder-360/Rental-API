@@ -35,7 +35,7 @@ func initializeDB() {
 	uri := fmt.Sprintf("host=%s port=%d user=%s dbname=%s password=%s sslmode=%s", conf.Host, conf.Port, conf.User, conf.DBName, conf.Password, conf.SSLMode)
 	client, err := ent.Open("postgres", uri)
 	if err != nil {
-		log.Panic("failed opening connection to postgres: %v", err)
+		log.Panicf("failed opening connection to postgres: %v", err)
 	}
 
 	dbInstance = client

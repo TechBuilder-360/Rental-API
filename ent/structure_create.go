@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/property"
@@ -22,6 +24,7 @@ type StructureCreate struct {
 	config
 	mutation *StructureMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -264,6 +267,7 @@ func (_c *StructureCreate) createSpec() (*Structure, *sqlgraph.CreateSpec) {
 		_node = &Structure{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(structure.Table, sqlgraph.NewFieldSpec(structure.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -344,11 +348,332 @@ func (_c *StructureCreate) createSpec() (*Structure, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Structure.Create().
+//		SetCreatedAt(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.StructureUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *StructureCreate) OnConflict(opts ...sql.ConflictOption) *StructureUpsertOne {
+	_c.conflict = opts
+	return &StructureUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Structure.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *StructureCreate) OnConflictColumns(columns ...string) *StructureUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &StructureUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// StructureUpsertOne is the builder for "upsert"-ing
+	//  one Structure node.
+	StructureUpsertOne struct {
+		create *StructureCreate
+	}
+
+	// StructureUpsert is the "OnConflict" setter.
+	StructureUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *StructureUpsert) SetUpdatedAt(v time.Time) *StructureUpsert {
+	u.Set(structure.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *StructureUpsert) UpdateUpdatedAt() *StructureUpsert {
+	u.SetExcluded(structure.FieldUpdatedAt)
+	return u
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *StructureUpsert) SetPropertyID(v uuid.UUID) *StructureUpsert {
+	u.Set(structure.FieldPropertyID, v)
+	return u
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *StructureUpsert) UpdatePropertyID() *StructureUpsert {
+	u.SetExcluded(structure.FieldPropertyID)
+	return u
+}
+
+// SetName sets the "name" field.
+func (u *StructureUpsert) SetName(v string) *StructureUpsert {
+	u.Set(structure.FieldName, v)
+	return u
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *StructureUpsert) UpdateName() *StructureUpsert {
+	u.SetExcluded(structure.FieldName)
+	return u
+}
+
+// SetStructureType sets the "structure_type" field.
+func (u *StructureUpsert) SetStructureType(v string) *StructureUpsert {
+	u.Set(structure.FieldStructureType, v)
+	return u
+}
+
+// UpdateStructureType sets the "structure_type" field to the value that was provided on create.
+func (u *StructureUpsert) UpdateStructureType() *StructureUpsert {
+	u.SetExcluded(structure.FieldStructureType)
+	return u
+}
+
+// SetFloors sets the "floors" field.
+func (u *StructureUpsert) SetFloors(v int) *StructureUpsert {
+	u.Set(structure.FieldFloors, v)
+	return u
+}
+
+// UpdateFloors sets the "floors" field to the value that was provided on create.
+func (u *StructureUpsert) UpdateFloors() *StructureUpsert {
+	u.SetExcluded(structure.FieldFloors)
+	return u
+}
+
+// AddFloors adds v to the "floors" field.
+func (u *StructureUpsert) AddFloors(v int) *StructureUpsert {
+	u.Add(structure.FieldFloors, v)
+	return u
+}
+
+// SetDescription sets the "description" field.
+func (u *StructureUpsert) SetDescription(v string) *StructureUpsert {
+	u.Set(structure.FieldDescription, v)
+	return u
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *StructureUpsert) UpdateDescription() *StructureUpsert {
+	u.SetExcluded(structure.FieldDescription)
+	return u
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *StructureUpsert) ClearDescription() *StructureUpsert {
+	u.SetNull(structure.FieldDescription)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.Structure.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(structure.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *StructureUpsertOne) UpdateNewValues() *StructureUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(structure.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(structure.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Structure.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *StructureUpsertOne) Ignore() *StructureUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *StructureUpsertOne) DoNothing() *StructureUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the StructureCreate.OnConflict
+// documentation for more info.
+func (u *StructureUpsertOne) Update(set func(*StructureUpsert)) *StructureUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&StructureUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *StructureUpsertOne) SetUpdatedAt(v time.Time) *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *StructureUpsertOne) UpdateUpdatedAt() *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *StructureUpsertOne) SetPropertyID(v uuid.UUID) *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *StructureUpsertOne) UpdatePropertyID() *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *StructureUpsertOne) SetName(v string) *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *StructureUpsertOne) UpdateName() *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetStructureType sets the "structure_type" field.
+func (u *StructureUpsertOne) SetStructureType(v string) *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetStructureType(v)
+	})
+}
+
+// UpdateStructureType sets the "structure_type" field to the value that was provided on create.
+func (u *StructureUpsertOne) UpdateStructureType() *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateStructureType()
+	})
+}
+
+// SetFloors sets the "floors" field.
+func (u *StructureUpsertOne) SetFloors(v int) *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetFloors(v)
+	})
+}
+
+// AddFloors adds v to the "floors" field.
+func (u *StructureUpsertOne) AddFloors(v int) *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.AddFloors(v)
+	})
+}
+
+// UpdateFloors sets the "floors" field to the value that was provided on create.
+func (u *StructureUpsertOne) UpdateFloors() *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateFloors()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *StructureUpsertOne) SetDescription(v string) *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *StructureUpsertOne) UpdateDescription() *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *StructureUpsertOne) ClearDescription() *StructureUpsertOne {
+	return u.Update(func(s *StructureUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// Exec executes the query.
+func (u *StructureUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for StructureCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *StructureUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *StructureUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: StructureUpsertOne.ID is not supported by MySQL driver. Use StructureUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *StructureUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // StructureCreateBulk is the builder for creating many Structure entities in bulk.
 type StructureCreateBulk struct {
 	config
 	err      error
 	builders []*StructureCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Structure entities in the database.
@@ -378,6 +703,7 @@ func (_c *StructureCreateBulk) Save(ctx context.Context) ([]*Structure, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -424,6 +750,221 @@ func (_c *StructureCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *StructureCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Structure.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.StructureUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *StructureCreateBulk) OnConflict(opts ...sql.ConflictOption) *StructureUpsertBulk {
+	_c.conflict = opts
+	return &StructureUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Structure.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *StructureCreateBulk) OnConflictColumns(columns ...string) *StructureUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &StructureUpsertBulk{
+		create: _c,
+	}
+}
+
+// StructureUpsertBulk is the builder for "upsert"-ing
+// a bulk of Structure nodes.
+type StructureUpsertBulk struct {
+	create *StructureCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Structure.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(structure.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *StructureUpsertBulk) UpdateNewValues() *StructureUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(structure.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(structure.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Structure.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *StructureUpsertBulk) Ignore() *StructureUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *StructureUpsertBulk) DoNothing() *StructureUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the StructureCreateBulk.OnConflict
+// documentation for more info.
+func (u *StructureUpsertBulk) Update(set func(*StructureUpsert)) *StructureUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&StructureUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *StructureUpsertBulk) SetUpdatedAt(v time.Time) *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *StructureUpsertBulk) UpdateUpdatedAt() *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *StructureUpsertBulk) SetPropertyID(v uuid.UUID) *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *StructureUpsertBulk) UpdatePropertyID() *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *StructureUpsertBulk) SetName(v string) *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *StructureUpsertBulk) UpdateName() *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetStructureType sets the "structure_type" field.
+func (u *StructureUpsertBulk) SetStructureType(v string) *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetStructureType(v)
+	})
+}
+
+// UpdateStructureType sets the "structure_type" field to the value that was provided on create.
+func (u *StructureUpsertBulk) UpdateStructureType() *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateStructureType()
+	})
+}
+
+// SetFloors sets the "floors" field.
+func (u *StructureUpsertBulk) SetFloors(v int) *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetFloors(v)
+	})
+}
+
+// AddFloors adds v to the "floors" field.
+func (u *StructureUpsertBulk) AddFloors(v int) *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.AddFloors(v)
+	})
+}
+
+// UpdateFloors sets the "floors" field to the value that was provided on create.
+func (u *StructureUpsertBulk) UpdateFloors() *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateFloors()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *StructureUpsertBulk) SetDescription(v string) *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *StructureUpsertBulk) UpdateDescription() *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *StructureUpsertBulk) ClearDescription() *StructureUpsertBulk {
+	return u.Update(func(s *StructureUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// Exec executes the query.
+func (u *StructureUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the StructureCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for StructureCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *StructureUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

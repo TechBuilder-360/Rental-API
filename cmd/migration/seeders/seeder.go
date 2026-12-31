@@ -3,10 +3,15 @@ package seeders
 import (
 	"context"
 	"fmt"
+	"strings"
+
+	"entgo.io/ent/dialect/sql"
 
 	"github.com/TechBuilder-360/Rental-API/ent"
 	"github.com/TechBuilder-360/Rental-API/ent/provider"
 	"github.com/TechBuilder-360/Rental-API/ent/service"
+	"github.com/TechBuilder-360/Rental-API/internal/config"
+	"github.com/TechBuilder-360/Rental-API/pkg/log"
 )
 
 const (
@@ -71,60 +76,72 @@ func DefaultProviders() []ProviderSeedData {
 	}
 }
 
-// Seed populates the database with initial providers and services.
-// It is idempotent and safe to run multiple times.
-func Seed(ctx context.Context, client *ent.Client) error {
-	if client == nil {
-		return fmt.Errorf("ent client cannot be nil")
+func seedProviders(ctx context.Context, db *ent.Client) error {
+	var builders = make([]*ent.ProviderCreate, 0, len(DefaultProviders()))
+	for _, p := range DefaultProviders() {
+		if config.IsProduction() && p.Slug == "mock" {
+			continue
+		}
+
+		builders = append(builders, db.Provider.Create().
+			SetName(p.Name).
+			SetSlug(p.Slug).
+			SetActive(p.Active))
 	}
 
-	// 1. Seed Providers
-	for _, p := range DefaultProviders() {
-		exists, err := client.Provider.Query().
-			Where(provider.SlugEQ(p.Slug)).
-			Exist(ctx)
-		if err != nil {
-			return fmt.Errorf("check provider %s: %w", p.Slug, err)
-		}
+	err := db.Provider.CreateBulk(
+		builders...,
+	).OnConflict(
+		sql.ConflictColumns(provider.FieldSlug),
+		sql.DoNothing(),
+	).
+		Exec(ctx)
 
-		if !exists {
-			if _, err := client.Provider.Create().
-				SetName(p.Name).
-				SetSlug(p.Slug).
-				SetActive(p.Active).
-				Save(ctx); err != nil {
-				return fmt.Errorf("create provider %s: %w", p.Slug, err)
-			}
-		}
+	return err
+}
+
+func seedServices(ctx context.Context, db *ent.Client) error {
+	var builders = make([]*ent.ServiceCreate, 0, len(DefaultServices()))
+	for _, s := range DefaultServices() {
+		builders = append(builders, db.Service.Create().
+			SetIdentifier(s.Identifier).
+			SetName(s.Name).
+			SetProvider(strings.ToLower(s.Provider)).
+			SetDisabled(s.Disabled))
+	}
+
+	err := db.Service.CreateBulk(
+		builders...,
+	).OnConflict(
+		sql.ConflictColumns(service.FieldIdentifier),
+		sql.DoNothing(),
+	).
+		Exec(ctx)
+
+	return err
+}
+
+// Seed populates the database with initial providers and services.
+// It is idempotent and safe to run multiple times.
+func Seed(ctx context.Context, client *ent.Client) {
+	if client == nil {
+		log.Error("ent client cannot be nil")
+		return
+	}
+
+	errs := make([]error, 0)
+
+	// 1. Seed Providers
+	if err := seedProviders(ctx, client); err != nil {
+		errs = append(errs, fmt.Errorf("seed providers: %w", err))
 	}
 
 	// 2. Seed Services
-	for _, s := range DefaultServices() {
-		existing, err := client.Service.Query().
-			Where(service.IdentifierEQ(s.Identifier)).
-			Only(ctx)
-		if err != nil && !ent.IsNotFound(err) {
-			return fmt.Errorf("check service %s: %w", s.Identifier, err)
-		}
-
-		if ent.IsNotFound(err) {
-			if _, err := client.Service.Create().
-				SetIdentifier(s.Identifier).
-				SetName(s.Name).
-				SetProvider(s.Provider).
-				SetDisabled(s.Disabled).
-				Save(ctx); err != nil {
-				return fmt.Errorf("create service %s: %w", s.Identifier, err)
-			}
-		} else if existing.Provider == "" {
-			// Backfill provider column if empty on existing record
-			if err := client.Service.UpdateOne(existing).
-				SetProvider(s.Provider).
-				Exec(ctx); err != nil {
-				return fmt.Errorf("update service %s provider: %w", s.Identifier, err)
-			}
-		}
+	if err := seedServices(ctx, client); err != nil {
+		errs = append(errs, fmt.Errorf("seed services: %w", err))
 	}
 
-	return nil
+	if len(errs) > 0 {
+		log.WithField("errors", errs).Error("seeder failed with error")
+	}
 }
