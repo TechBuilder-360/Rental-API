@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/lease"
@@ -23,6 +25,7 @@ type UnitCreate struct {
 	config
 	mutation *UnitMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -362,6 +365,7 @@ func (_c *UnitCreate) createSpec() (*Unit, *sqlgraph.CreateSpec) {
 		_node = &Unit{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(unit.Table, sqlgraph.NewFieldSpec(unit.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -474,11 +478,488 @@ func (_c *UnitCreate) createSpec() (*Unit, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Unit.Create().
+//		SetCreatedAt(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UnitUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UnitCreate) OnConflict(opts ...sql.ConflictOption) *UnitUpsertOne {
+	_c.conflict = opts
+	return &UnitUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Unit.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UnitCreate) OnConflictColumns(columns ...string) *UnitUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UnitUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// UnitUpsertOne is the builder for "upsert"-ing
+	//  one Unit node.
+	UnitUpsertOne struct {
+		create *UnitCreate
+	}
+
+	// UnitUpsert is the "OnConflict" setter.
+	UnitUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UnitUpsert) SetUpdatedAt(v time.Time) *UnitUpsert {
+	u.Set(unit.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateUpdatedAt() *UnitUpsert {
+	u.SetExcluded(unit.FieldUpdatedAt)
+	return u
+}
+
+// SetStructureID sets the "structure_id" field.
+func (u *UnitUpsert) SetStructureID(v uuid.UUID) *UnitUpsert {
+	u.Set(unit.FieldStructureID, v)
+	return u
+}
+
+// UpdateStructureID sets the "structure_id" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateStructureID() *UnitUpsert {
+	u.SetExcluded(unit.FieldStructureID)
+	return u
+}
+
+// SetName sets the "name" field.
+func (u *UnitUpsert) SetName(v string) *UnitUpsert {
+	u.Set(unit.FieldName, v)
+	return u
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateName() *UnitUpsert {
+	u.SetExcluded(unit.FieldName)
+	return u
+}
+
+// SetUnitType sets the "unit_type" field.
+func (u *UnitUpsert) SetUnitType(v string) *UnitUpsert {
+	u.Set(unit.FieldUnitType, v)
+	return u
+}
+
+// UpdateUnitType sets the "unit_type" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateUnitType() *UnitUpsert {
+	u.SetExcluded(unit.FieldUnitType)
+	return u
+}
+
+// SetBedrooms sets the "bedrooms" field.
+func (u *UnitUpsert) SetBedrooms(v int) *UnitUpsert {
+	u.Set(unit.FieldBedrooms, v)
+	return u
+}
+
+// UpdateBedrooms sets the "bedrooms" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateBedrooms() *UnitUpsert {
+	u.SetExcluded(unit.FieldBedrooms)
+	return u
+}
+
+// AddBedrooms adds v to the "bedrooms" field.
+func (u *UnitUpsert) AddBedrooms(v int) *UnitUpsert {
+	u.Add(unit.FieldBedrooms, v)
+	return u
+}
+
+// SetBathrooms sets the "bathrooms" field.
+func (u *UnitUpsert) SetBathrooms(v int) *UnitUpsert {
+	u.Set(unit.FieldBathrooms, v)
+	return u
+}
+
+// UpdateBathrooms sets the "bathrooms" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateBathrooms() *UnitUpsert {
+	u.SetExcluded(unit.FieldBathrooms)
+	return u
+}
+
+// AddBathrooms adds v to the "bathrooms" field.
+func (u *UnitUpsert) AddBathrooms(v int) *UnitUpsert {
+	u.Add(unit.FieldBathrooms, v)
+	return u
+}
+
+// SetFloorNumber sets the "floor_number" field.
+func (u *UnitUpsert) SetFloorNumber(v int) *UnitUpsert {
+	u.Set(unit.FieldFloorNumber, v)
+	return u
+}
+
+// UpdateFloorNumber sets the "floor_number" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateFloorNumber() *UnitUpsert {
+	u.SetExcluded(unit.FieldFloorNumber)
+	return u
+}
+
+// AddFloorNumber adds v to the "floor_number" field.
+func (u *UnitUpsert) AddFloorNumber(v int) *UnitUpsert {
+	u.Add(unit.FieldFloorNumber, v)
+	return u
+}
+
+// SetSize sets the "size" field.
+func (u *UnitUpsert) SetSize(v float64) *UnitUpsert {
+	u.Set(unit.FieldSize, v)
+	return u
+}
+
+// UpdateSize sets the "size" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateSize() *UnitUpsert {
+	u.SetExcluded(unit.FieldSize)
+	return u
+}
+
+// AddSize adds v to the "size" field.
+func (u *UnitUpsert) AddSize(v float64) *UnitUpsert {
+	u.Add(unit.FieldSize, v)
+	return u
+}
+
+// ClearSize clears the value of the "size" field.
+func (u *UnitUpsert) ClearSize() *UnitUpsert {
+	u.SetNull(unit.FieldSize)
+	return u
+}
+
+// SetDescription sets the "description" field.
+func (u *UnitUpsert) SetDescription(v string) *UnitUpsert {
+	u.Set(unit.FieldDescription, v)
+	return u
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateDescription() *UnitUpsert {
+	u.SetExcluded(unit.FieldDescription)
+	return u
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *UnitUpsert) ClearDescription() *UnitUpsert {
+	u.SetNull(unit.FieldDescription)
+	return u
+}
+
+// SetAvailability sets the "availability" field.
+func (u *UnitUpsert) SetAvailability(v unit.Availability) *UnitUpsert {
+	u.Set(unit.FieldAvailability, v)
+	return u
+}
+
+// UpdateAvailability sets the "availability" field to the value that was provided on create.
+func (u *UnitUpsert) UpdateAvailability() *UnitUpsert {
+	u.SetExcluded(unit.FieldAvailability)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.Unit.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(unit.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *UnitUpsertOne) UpdateNewValues() *UnitUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(unit.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(unit.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Unit.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *UnitUpsertOne) Ignore() *UnitUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UnitUpsertOne) DoNothing() *UnitUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UnitCreate.OnConflict
+// documentation for more info.
+func (u *UnitUpsertOne) Update(set func(*UnitUpsert)) *UnitUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UnitUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UnitUpsertOne) SetUpdatedAt(v time.Time) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateUpdatedAt() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetStructureID sets the "structure_id" field.
+func (u *UnitUpsertOne) SetStructureID(v uuid.UUID) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetStructureID(v)
+	})
+}
+
+// UpdateStructureID sets the "structure_id" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateStructureID() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateStructureID()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *UnitUpsertOne) SetName(v string) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateName() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetUnitType sets the "unit_type" field.
+func (u *UnitUpsertOne) SetUnitType(v string) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetUnitType(v)
+	})
+}
+
+// UpdateUnitType sets the "unit_type" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateUnitType() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateUnitType()
+	})
+}
+
+// SetBedrooms sets the "bedrooms" field.
+func (u *UnitUpsertOne) SetBedrooms(v int) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetBedrooms(v)
+	})
+}
+
+// AddBedrooms adds v to the "bedrooms" field.
+func (u *UnitUpsertOne) AddBedrooms(v int) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.AddBedrooms(v)
+	})
+}
+
+// UpdateBedrooms sets the "bedrooms" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateBedrooms() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateBedrooms()
+	})
+}
+
+// SetBathrooms sets the "bathrooms" field.
+func (u *UnitUpsertOne) SetBathrooms(v int) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetBathrooms(v)
+	})
+}
+
+// AddBathrooms adds v to the "bathrooms" field.
+func (u *UnitUpsertOne) AddBathrooms(v int) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.AddBathrooms(v)
+	})
+}
+
+// UpdateBathrooms sets the "bathrooms" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateBathrooms() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateBathrooms()
+	})
+}
+
+// SetFloorNumber sets the "floor_number" field.
+func (u *UnitUpsertOne) SetFloorNumber(v int) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetFloorNumber(v)
+	})
+}
+
+// AddFloorNumber adds v to the "floor_number" field.
+func (u *UnitUpsertOne) AddFloorNumber(v int) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.AddFloorNumber(v)
+	})
+}
+
+// UpdateFloorNumber sets the "floor_number" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateFloorNumber() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateFloorNumber()
+	})
+}
+
+// SetSize sets the "size" field.
+func (u *UnitUpsertOne) SetSize(v float64) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetSize(v)
+	})
+}
+
+// AddSize adds v to the "size" field.
+func (u *UnitUpsertOne) AddSize(v float64) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.AddSize(v)
+	})
+}
+
+// UpdateSize sets the "size" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateSize() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateSize()
+	})
+}
+
+// ClearSize clears the value of the "size" field.
+func (u *UnitUpsertOne) ClearSize() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.ClearSize()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *UnitUpsertOne) SetDescription(v string) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateDescription() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *UnitUpsertOne) ClearDescription() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// SetAvailability sets the "availability" field.
+func (u *UnitUpsertOne) SetAvailability(v unit.Availability) *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetAvailability(v)
+	})
+}
+
+// UpdateAvailability sets the "availability" field to the value that was provided on create.
+func (u *UnitUpsertOne) UpdateAvailability() *UnitUpsertOne {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateAvailability()
+	})
+}
+
+// Exec executes the query.
+func (u *UnitUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UnitCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UnitUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *UnitUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: UnitUpsertOne.ID is not supported by MySQL driver. Use UnitUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *UnitUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // UnitCreateBulk is the builder for creating many Unit entities in bulk.
 type UnitCreateBulk struct {
 	config
 	err      error
 	builders []*UnitCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Unit entities in the database.
@@ -508,6 +989,7 @@ func (_c *UnitCreateBulk) Save(ctx context.Context) ([]*Unit, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -554,6 +1036,305 @@ func (_c *UnitCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *UnitCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Unit.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.UnitUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *UnitCreateBulk) OnConflict(opts ...sql.ConflictOption) *UnitUpsertBulk {
+	_c.conflict = opts
+	return &UnitUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Unit.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *UnitCreateBulk) OnConflictColumns(columns ...string) *UnitUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &UnitUpsertBulk{
+		create: _c,
+	}
+}
+
+// UnitUpsertBulk is the builder for "upsert"-ing
+// a bulk of Unit nodes.
+type UnitUpsertBulk struct {
+	create *UnitCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Unit.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(unit.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *UnitUpsertBulk) UpdateNewValues() *UnitUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(unit.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(unit.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Unit.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *UnitUpsertBulk) Ignore() *UnitUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *UnitUpsertBulk) DoNothing() *UnitUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the UnitCreateBulk.OnConflict
+// documentation for more info.
+func (u *UnitUpsertBulk) Update(set func(*UnitUpsert)) *UnitUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&UnitUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *UnitUpsertBulk) SetUpdatedAt(v time.Time) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateUpdatedAt() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetStructureID sets the "structure_id" field.
+func (u *UnitUpsertBulk) SetStructureID(v uuid.UUID) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetStructureID(v)
+	})
+}
+
+// UpdateStructureID sets the "structure_id" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateStructureID() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateStructureID()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *UnitUpsertBulk) SetName(v string) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateName() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetUnitType sets the "unit_type" field.
+func (u *UnitUpsertBulk) SetUnitType(v string) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetUnitType(v)
+	})
+}
+
+// UpdateUnitType sets the "unit_type" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateUnitType() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateUnitType()
+	})
+}
+
+// SetBedrooms sets the "bedrooms" field.
+func (u *UnitUpsertBulk) SetBedrooms(v int) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetBedrooms(v)
+	})
+}
+
+// AddBedrooms adds v to the "bedrooms" field.
+func (u *UnitUpsertBulk) AddBedrooms(v int) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.AddBedrooms(v)
+	})
+}
+
+// UpdateBedrooms sets the "bedrooms" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateBedrooms() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateBedrooms()
+	})
+}
+
+// SetBathrooms sets the "bathrooms" field.
+func (u *UnitUpsertBulk) SetBathrooms(v int) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetBathrooms(v)
+	})
+}
+
+// AddBathrooms adds v to the "bathrooms" field.
+func (u *UnitUpsertBulk) AddBathrooms(v int) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.AddBathrooms(v)
+	})
+}
+
+// UpdateBathrooms sets the "bathrooms" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateBathrooms() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateBathrooms()
+	})
+}
+
+// SetFloorNumber sets the "floor_number" field.
+func (u *UnitUpsertBulk) SetFloorNumber(v int) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetFloorNumber(v)
+	})
+}
+
+// AddFloorNumber adds v to the "floor_number" field.
+func (u *UnitUpsertBulk) AddFloorNumber(v int) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.AddFloorNumber(v)
+	})
+}
+
+// UpdateFloorNumber sets the "floor_number" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateFloorNumber() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateFloorNumber()
+	})
+}
+
+// SetSize sets the "size" field.
+func (u *UnitUpsertBulk) SetSize(v float64) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetSize(v)
+	})
+}
+
+// AddSize adds v to the "size" field.
+func (u *UnitUpsertBulk) AddSize(v float64) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.AddSize(v)
+	})
+}
+
+// UpdateSize sets the "size" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateSize() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateSize()
+	})
+}
+
+// ClearSize clears the value of the "size" field.
+func (u *UnitUpsertBulk) ClearSize() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.ClearSize()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *UnitUpsertBulk) SetDescription(v string) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateDescription() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *UnitUpsertBulk) ClearDescription() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// SetAvailability sets the "availability" field.
+func (u *UnitUpsertBulk) SetAvailability(v unit.Availability) *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.SetAvailability(v)
+	})
+}
+
+// UpdateAvailability sets the "availability" field to the value that was provided on create.
+func (u *UnitUpsertBulk) UpdateAvailability() *UnitUpsertBulk {
+	return u.Update(func(s *UnitUpsert) {
+		s.UpdateAvailability()
+	})
+}
+
+// Exec executes the query.
+func (u *UnitUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the UnitCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for UnitCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *UnitUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

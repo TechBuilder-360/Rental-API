@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/hostedsession"
@@ -20,6 +22,7 @@ type HostedSessionTemplateCreate struct {
 	config
 	mutation *HostedSessionTemplateMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -271,6 +274,7 @@ func (_c *HostedSessionTemplateCreate) createSpec() (*HostedSessionTemplate, *sq
 		_node = &HostedSessionTemplate{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(hostedsessiontemplate.Table, sqlgraph.NewFieldSpec(hostedsessiontemplate.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -330,11 +334,384 @@ func (_c *HostedSessionTemplateCreate) createSpec() (*HostedSessionTemplate, *sq
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.HostedSessionTemplate.Create().
+//		SetCreatedAt(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.HostedSessionTemplateUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *HostedSessionTemplateCreate) OnConflict(opts ...sql.ConflictOption) *HostedSessionTemplateUpsertOne {
+	_c.conflict = opts
+	return &HostedSessionTemplateUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.HostedSessionTemplate.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *HostedSessionTemplateCreate) OnConflictColumns(columns ...string) *HostedSessionTemplateUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &HostedSessionTemplateUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// HostedSessionTemplateUpsertOne is the builder for "upsert"-ing
+	//  one HostedSessionTemplate node.
+	HostedSessionTemplateUpsertOne struct {
+		create *HostedSessionTemplateCreate
+	}
+
+	// HostedSessionTemplateUpsert is the "OnConflict" setter.
+	HostedSessionTemplateUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *HostedSessionTemplateUpsert) SetUpdatedAt(v time.Time) *HostedSessionTemplateUpsert {
+	u.Set(hostedsessiontemplate.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsert) UpdateUpdatedAt() *HostedSessionTemplateUpsert {
+	u.SetExcluded(hostedsessiontemplate.FieldUpdatedAt)
+	return u
+}
+
+// SetName sets the "name" field.
+func (u *HostedSessionTemplateUpsert) SetName(v string) *HostedSessionTemplateUpsert {
+	u.Set(hostedsessiontemplate.FieldName, v)
+	return u
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsert) UpdateName() *HostedSessionTemplateUpsert {
+	u.SetExcluded(hostedsessiontemplate.FieldName)
+	return u
+}
+
+// SetProvider sets the "provider" field.
+func (u *HostedSessionTemplateUpsert) SetProvider(v string) *HostedSessionTemplateUpsert {
+	u.Set(hostedsessiontemplate.FieldProvider, v)
+	return u
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsert) UpdateProvider() *HostedSessionTemplateUpsert {
+	u.SetExcluded(hostedsessiontemplate.FieldProvider)
+	return u
+}
+
+// SetTemplateID sets the "template_id" field.
+func (u *HostedSessionTemplateUpsert) SetTemplateID(v string) *HostedSessionTemplateUpsert {
+	u.Set(hostedsessiontemplate.FieldTemplateID, v)
+	return u
+}
+
+// UpdateTemplateID sets the "template_id" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsert) UpdateTemplateID() *HostedSessionTemplateUpsert {
+	u.SetExcluded(hostedsessiontemplate.FieldTemplateID)
+	return u
+}
+
+// SetDescription sets the "description" field.
+func (u *HostedSessionTemplateUpsert) SetDescription(v string) *HostedSessionTemplateUpsert {
+	u.Set(hostedsessiontemplate.FieldDescription, v)
+	return u
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsert) UpdateDescription() *HostedSessionTemplateUpsert {
+	u.SetExcluded(hostedsessiontemplate.FieldDescription)
+	return u
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *HostedSessionTemplateUpsert) ClearDescription() *HostedSessionTemplateUpsert {
+	u.SetNull(hostedsessiontemplate.FieldDescription)
+	return u
+}
+
+// SetIsDefault sets the "is_default" field.
+func (u *HostedSessionTemplateUpsert) SetIsDefault(v bool) *HostedSessionTemplateUpsert {
+	u.Set(hostedsessiontemplate.FieldIsDefault, v)
+	return u
+}
+
+// UpdateIsDefault sets the "is_default" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsert) UpdateIsDefault() *HostedSessionTemplateUpsert {
+	u.SetExcluded(hostedsessiontemplate.FieldIsDefault)
+	return u
+}
+
+// SetActive sets the "active" field.
+func (u *HostedSessionTemplateUpsert) SetActive(v bool) *HostedSessionTemplateUpsert {
+	u.Set(hostedsessiontemplate.FieldActive, v)
+	return u
+}
+
+// UpdateActive sets the "active" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsert) UpdateActive() *HostedSessionTemplateUpsert {
+	u.SetExcluded(hostedsessiontemplate.FieldActive)
+	return u
+}
+
+// SetMetadata sets the "metadata" field.
+func (u *HostedSessionTemplateUpsert) SetMetadata(v map[string]interface{}) *HostedSessionTemplateUpsert {
+	u.Set(hostedsessiontemplate.FieldMetadata, v)
+	return u
+}
+
+// UpdateMetadata sets the "metadata" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsert) UpdateMetadata() *HostedSessionTemplateUpsert {
+	u.SetExcluded(hostedsessiontemplate.FieldMetadata)
+	return u
+}
+
+// ClearMetadata clears the value of the "metadata" field.
+func (u *HostedSessionTemplateUpsert) ClearMetadata() *HostedSessionTemplateUpsert {
+	u.SetNull(hostedsessiontemplate.FieldMetadata)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.HostedSessionTemplate.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(hostedsessiontemplate.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *HostedSessionTemplateUpsertOne) UpdateNewValues() *HostedSessionTemplateUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(hostedsessiontemplate.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(hostedsessiontemplate.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.HostedSessionTemplate.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *HostedSessionTemplateUpsertOne) Ignore() *HostedSessionTemplateUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *HostedSessionTemplateUpsertOne) DoNothing() *HostedSessionTemplateUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the HostedSessionTemplateCreate.OnConflict
+// documentation for more info.
+func (u *HostedSessionTemplateUpsertOne) Update(set func(*HostedSessionTemplateUpsert)) *HostedSessionTemplateUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&HostedSessionTemplateUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *HostedSessionTemplateUpsertOne) SetUpdatedAt(v time.Time) *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertOne) UpdateUpdatedAt() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *HostedSessionTemplateUpsertOne) SetName(v string) *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertOne) UpdateName() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetProvider sets the "provider" field.
+func (u *HostedSessionTemplateUpsertOne) SetProvider(v string) *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetProvider(v)
+	})
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertOne) UpdateProvider() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateProvider()
+	})
+}
+
+// SetTemplateID sets the "template_id" field.
+func (u *HostedSessionTemplateUpsertOne) SetTemplateID(v string) *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetTemplateID(v)
+	})
+}
+
+// UpdateTemplateID sets the "template_id" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertOne) UpdateTemplateID() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateTemplateID()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *HostedSessionTemplateUpsertOne) SetDescription(v string) *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertOne) UpdateDescription() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *HostedSessionTemplateUpsertOne) ClearDescription() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// SetIsDefault sets the "is_default" field.
+func (u *HostedSessionTemplateUpsertOne) SetIsDefault(v bool) *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetIsDefault(v)
+	})
+}
+
+// UpdateIsDefault sets the "is_default" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertOne) UpdateIsDefault() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateIsDefault()
+	})
+}
+
+// SetActive sets the "active" field.
+func (u *HostedSessionTemplateUpsertOne) SetActive(v bool) *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetActive(v)
+	})
+}
+
+// UpdateActive sets the "active" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertOne) UpdateActive() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateActive()
+	})
+}
+
+// SetMetadata sets the "metadata" field.
+func (u *HostedSessionTemplateUpsertOne) SetMetadata(v map[string]interface{}) *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetMetadata(v)
+	})
+}
+
+// UpdateMetadata sets the "metadata" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertOne) UpdateMetadata() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateMetadata()
+	})
+}
+
+// ClearMetadata clears the value of the "metadata" field.
+func (u *HostedSessionTemplateUpsertOne) ClearMetadata() *HostedSessionTemplateUpsertOne {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.ClearMetadata()
+	})
+}
+
+// Exec executes the query.
+func (u *HostedSessionTemplateUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for HostedSessionTemplateCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *HostedSessionTemplateUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *HostedSessionTemplateUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: HostedSessionTemplateUpsertOne.ID is not supported by MySQL driver. Use HostedSessionTemplateUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *HostedSessionTemplateUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // HostedSessionTemplateCreateBulk is the builder for creating many HostedSessionTemplate entities in bulk.
 type HostedSessionTemplateCreateBulk struct {
 	config
 	err      error
 	builders []*HostedSessionTemplateCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the HostedSessionTemplate entities in the database.
@@ -364,6 +741,7 @@ func (_c *HostedSessionTemplateCreateBulk) Save(ctx context.Context) ([]*HostedS
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -410,6 +788,249 @@ func (_c *HostedSessionTemplateCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *HostedSessionTemplateCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.HostedSessionTemplate.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.HostedSessionTemplateUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *HostedSessionTemplateCreateBulk) OnConflict(opts ...sql.ConflictOption) *HostedSessionTemplateUpsertBulk {
+	_c.conflict = opts
+	return &HostedSessionTemplateUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.HostedSessionTemplate.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *HostedSessionTemplateCreateBulk) OnConflictColumns(columns ...string) *HostedSessionTemplateUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &HostedSessionTemplateUpsertBulk{
+		create: _c,
+	}
+}
+
+// HostedSessionTemplateUpsertBulk is the builder for "upsert"-ing
+// a bulk of HostedSessionTemplate nodes.
+type HostedSessionTemplateUpsertBulk struct {
+	create *HostedSessionTemplateCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.HostedSessionTemplate.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(hostedsessiontemplate.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *HostedSessionTemplateUpsertBulk) UpdateNewValues() *HostedSessionTemplateUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(hostedsessiontemplate.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(hostedsessiontemplate.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.HostedSessionTemplate.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *HostedSessionTemplateUpsertBulk) Ignore() *HostedSessionTemplateUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *HostedSessionTemplateUpsertBulk) DoNothing() *HostedSessionTemplateUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the HostedSessionTemplateCreateBulk.OnConflict
+// documentation for more info.
+func (u *HostedSessionTemplateUpsertBulk) Update(set func(*HostedSessionTemplateUpsert)) *HostedSessionTemplateUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&HostedSessionTemplateUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *HostedSessionTemplateUpsertBulk) SetUpdatedAt(v time.Time) *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertBulk) UpdateUpdatedAt() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *HostedSessionTemplateUpsertBulk) SetName(v string) *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertBulk) UpdateName() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetProvider sets the "provider" field.
+func (u *HostedSessionTemplateUpsertBulk) SetProvider(v string) *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetProvider(v)
+	})
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertBulk) UpdateProvider() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateProvider()
+	})
+}
+
+// SetTemplateID sets the "template_id" field.
+func (u *HostedSessionTemplateUpsertBulk) SetTemplateID(v string) *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetTemplateID(v)
+	})
+}
+
+// UpdateTemplateID sets the "template_id" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertBulk) UpdateTemplateID() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateTemplateID()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *HostedSessionTemplateUpsertBulk) SetDescription(v string) *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertBulk) UpdateDescription() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *HostedSessionTemplateUpsertBulk) ClearDescription() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// SetIsDefault sets the "is_default" field.
+func (u *HostedSessionTemplateUpsertBulk) SetIsDefault(v bool) *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetIsDefault(v)
+	})
+}
+
+// UpdateIsDefault sets the "is_default" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertBulk) UpdateIsDefault() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateIsDefault()
+	})
+}
+
+// SetActive sets the "active" field.
+func (u *HostedSessionTemplateUpsertBulk) SetActive(v bool) *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetActive(v)
+	})
+}
+
+// UpdateActive sets the "active" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertBulk) UpdateActive() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateActive()
+	})
+}
+
+// SetMetadata sets the "metadata" field.
+func (u *HostedSessionTemplateUpsertBulk) SetMetadata(v map[string]interface{}) *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.SetMetadata(v)
+	})
+}
+
+// UpdateMetadata sets the "metadata" field to the value that was provided on create.
+func (u *HostedSessionTemplateUpsertBulk) UpdateMetadata() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.UpdateMetadata()
+	})
+}
+
+// ClearMetadata clears the value of the "metadata" field.
+func (u *HostedSessionTemplateUpsertBulk) ClearMetadata() *HostedSessionTemplateUpsertBulk {
+	return u.Update(func(s *HostedSessionTemplateUpsert) {
+		s.ClearMetadata()
+	})
+}
+
+// Exec executes the query.
+func (u *HostedSessionTemplateUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the HostedSessionTemplateCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for HostedSessionTemplateCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *HostedSessionTemplateUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

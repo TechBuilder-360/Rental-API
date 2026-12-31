@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/agentcommissionrule"
@@ -24,6 +26,7 @@ type PropertyCreate struct {
 	config
 	mutation *PropertyMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -362,6 +365,7 @@ func (_c *PropertyCreate) createSpec() (*Property, *sqlgraph.CreateSpec) {
 		_node = &Property{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(property.Table, sqlgraph.NewFieldSpec(property.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -493,11 +497,514 @@ func (_c *PropertyCreate) createSpec() (*Property, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Property.Create().
+//		SetCreatedAt(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.PropertyUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *PropertyCreate) OnConflict(opts ...sql.ConflictOption) *PropertyUpsertOne {
+	_c.conflict = opts
+	return &PropertyUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Property.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *PropertyCreate) OnConflictColumns(columns ...string) *PropertyUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &PropertyUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// PropertyUpsertOne is the builder for "upsert"-ing
+	//  one Property node.
+	PropertyUpsertOne struct {
+		create *PropertyCreate
+	}
+
+	// PropertyUpsert is the "OnConflict" setter.
+	PropertyUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *PropertyUpsert) SetUpdatedAt(v time.Time) *PropertyUpsert {
+	u.Set(property.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateUpdatedAt() *PropertyUpsert {
+	u.SetExcluded(property.FieldUpdatedAt)
+	return u
+}
+
+// SetName sets the "name" field.
+func (u *PropertyUpsert) SetName(v string) *PropertyUpsert {
+	u.Set(property.FieldName, v)
+	return u
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateName() *PropertyUpsert {
+	u.SetExcluded(property.FieldName)
+	return u
+}
+
+// SetAddress sets the "address" field.
+func (u *PropertyUpsert) SetAddress(v string) *PropertyUpsert {
+	u.Set(property.FieldAddress, v)
+	return u
+}
+
+// UpdateAddress sets the "address" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateAddress() *PropertyUpsert {
+	u.SetExcluded(property.FieldAddress)
+	return u
+}
+
+// SetStreet sets the "street" field.
+func (u *PropertyUpsert) SetStreet(v string) *PropertyUpsert {
+	u.Set(property.FieldStreet, v)
+	return u
+}
+
+// UpdateStreet sets the "street" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateStreet() *PropertyUpsert {
+	u.SetExcluded(property.FieldStreet)
+	return u
+}
+
+// ClearStreet clears the value of the "street" field.
+func (u *PropertyUpsert) ClearStreet() *PropertyUpsert {
+	u.SetNull(property.FieldStreet)
+	return u
+}
+
+// SetLga sets the "lga" field.
+func (u *PropertyUpsert) SetLga(v string) *PropertyUpsert {
+	u.Set(property.FieldLga, v)
+	return u
+}
+
+// UpdateLga sets the "lga" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateLga() *PropertyUpsert {
+	u.SetExcluded(property.FieldLga)
+	return u
+}
+
+// ClearLga clears the value of the "lga" field.
+func (u *PropertyUpsert) ClearLga() *PropertyUpsert {
+	u.SetNull(property.FieldLga)
+	return u
+}
+
+// SetCountry sets the "country" field.
+func (u *PropertyUpsert) SetCountry(v string) *PropertyUpsert {
+	u.Set(property.FieldCountry, v)
+	return u
+}
+
+// UpdateCountry sets the "country" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateCountry() *PropertyUpsert {
+	u.SetExcluded(property.FieldCountry)
+	return u
+}
+
+// ClearCountry clears the value of the "country" field.
+func (u *PropertyUpsert) ClearCountry() *PropertyUpsert {
+	u.SetNull(property.FieldCountry)
+	return u
+}
+
+// SetGeolocation sets the "geolocation" field.
+func (u *PropertyUpsert) SetGeolocation(v string) *PropertyUpsert {
+	u.Set(property.FieldGeolocation, v)
+	return u
+}
+
+// UpdateGeolocation sets the "geolocation" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateGeolocation() *PropertyUpsert {
+	u.SetExcluded(property.FieldGeolocation)
+	return u
+}
+
+// ClearGeolocation clears the value of the "geolocation" field.
+func (u *PropertyUpsert) ClearGeolocation() *PropertyUpsert {
+	u.SetNull(property.FieldGeolocation)
+	return u
+}
+
+// SetLandSize sets the "land_size" field.
+func (u *PropertyUpsert) SetLandSize(v float64) *PropertyUpsert {
+	u.Set(property.FieldLandSize, v)
+	return u
+}
+
+// UpdateLandSize sets the "land_size" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateLandSize() *PropertyUpsert {
+	u.SetExcluded(property.FieldLandSize)
+	return u
+}
+
+// AddLandSize adds v to the "land_size" field.
+func (u *PropertyUpsert) AddLandSize(v float64) *PropertyUpsert {
+	u.Add(property.FieldLandSize, v)
+	return u
+}
+
+// ClearLandSize clears the value of the "land_size" field.
+func (u *PropertyUpsert) ClearLandSize() *PropertyUpsert {
+	u.SetNull(property.FieldLandSize)
+	return u
+}
+
+// SetLandSizeUnit sets the "land_size_unit" field.
+func (u *PropertyUpsert) SetLandSizeUnit(v property.LandSizeUnit) *PropertyUpsert {
+	u.Set(property.FieldLandSizeUnit, v)
+	return u
+}
+
+// UpdateLandSizeUnit sets the "land_size_unit" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateLandSizeUnit() *PropertyUpsert {
+	u.SetExcluded(property.FieldLandSizeUnit)
+	return u
+}
+
+// ClearLandSizeUnit clears the value of the "land_size_unit" field.
+func (u *PropertyUpsert) ClearLandSizeUnit() *PropertyUpsert {
+	u.SetNull(property.FieldLandSizeUnit)
+	return u
+}
+
+// SetDescription sets the "description" field.
+func (u *PropertyUpsert) SetDescription(v string) *PropertyUpsert {
+	u.Set(property.FieldDescription, v)
+	return u
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *PropertyUpsert) UpdateDescription() *PropertyUpsert {
+	u.SetExcluded(property.FieldDescription)
+	return u
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *PropertyUpsert) ClearDescription() *PropertyUpsert {
+	u.SetNull(property.FieldDescription)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.Property.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(property.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *PropertyUpsertOne) UpdateNewValues() *PropertyUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(property.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(property.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Property.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *PropertyUpsertOne) Ignore() *PropertyUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *PropertyUpsertOne) DoNothing() *PropertyUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the PropertyCreate.OnConflict
+// documentation for more info.
+func (u *PropertyUpsertOne) Update(set func(*PropertyUpsert)) *PropertyUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&PropertyUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *PropertyUpsertOne) SetUpdatedAt(v time.Time) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateUpdatedAt() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *PropertyUpsertOne) SetName(v string) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateName() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetAddress sets the "address" field.
+func (u *PropertyUpsertOne) SetAddress(v string) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetAddress(v)
+	})
+}
+
+// UpdateAddress sets the "address" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateAddress() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateAddress()
+	})
+}
+
+// SetStreet sets the "street" field.
+func (u *PropertyUpsertOne) SetStreet(v string) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetStreet(v)
+	})
+}
+
+// UpdateStreet sets the "street" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateStreet() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateStreet()
+	})
+}
+
+// ClearStreet clears the value of the "street" field.
+func (u *PropertyUpsertOne) ClearStreet() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearStreet()
+	})
+}
+
+// SetLga sets the "lga" field.
+func (u *PropertyUpsertOne) SetLga(v string) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetLga(v)
+	})
+}
+
+// UpdateLga sets the "lga" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateLga() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateLga()
+	})
+}
+
+// ClearLga clears the value of the "lga" field.
+func (u *PropertyUpsertOne) ClearLga() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearLga()
+	})
+}
+
+// SetCountry sets the "country" field.
+func (u *PropertyUpsertOne) SetCountry(v string) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetCountry(v)
+	})
+}
+
+// UpdateCountry sets the "country" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateCountry() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateCountry()
+	})
+}
+
+// ClearCountry clears the value of the "country" field.
+func (u *PropertyUpsertOne) ClearCountry() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearCountry()
+	})
+}
+
+// SetGeolocation sets the "geolocation" field.
+func (u *PropertyUpsertOne) SetGeolocation(v string) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetGeolocation(v)
+	})
+}
+
+// UpdateGeolocation sets the "geolocation" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateGeolocation() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateGeolocation()
+	})
+}
+
+// ClearGeolocation clears the value of the "geolocation" field.
+func (u *PropertyUpsertOne) ClearGeolocation() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearGeolocation()
+	})
+}
+
+// SetLandSize sets the "land_size" field.
+func (u *PropertyUpsertOne) SetLandSize(v float64) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetLandSize(v)
+	})
+}
+
+// AddLandSize adds v to the "land_size" field.
+func (u *PropertyUpsertOne) AddLandSize(v float64) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.AddLandSize(v)
+	})
+}
+
+// UpdateLandSize sets the "land_size" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateLandSize() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateLandSize()
+	})
+}
+
+// ClearLandSize clears the value of the "land_size" field.
+func (u *PropertyUpsertOne) ClearLandSize() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearLandSize()
+	})
+}
+
+// SetLandSizeUnit sets the "land_size_unit" field.
+func (u *PropertyUpsertOne) SetLandSizeUnit(v property.LandSizeUnit) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetLandSizeUnit(v)
+	})
+}
+
+// UpdateLandSizeUnit sets the "land_size_unit" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateLandSizeUnit() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateLandSizeUnit()
+	})
+}
+
+// ClearLandSizeUnit clears the value of the "land_size_unit" field.
+func (u *PropertyUpsertOne) ClearLandSizeUnit() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearLandSizeUnit()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *PropertyUpsertOne) SetDescription(v string) *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *PropertyUpsertOne) UpdateDescription() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *PropertyUpsertOne) ClearDescription() *PropertyUpsertOne {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// Exec executes the query.
+func (u *PropertyUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for PropertyCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *PropertyUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *PropertyUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: PropertyUpsertOne.ID is not supported by MySQL driver. Use PropertyUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *PropertyUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // PropertyCreateBulk is the builder for creating many Property entities in bulk.
 type PropertyCreateBulk struct {
 	config
 	err      error
 	builders []*PropertyCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Property entities in the database.
@@ -527,6 +1034,7 @@ func (_c *PropertyCreateBulk) Save(ctx context.Context) ([]*Property, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -573,6 +1081,319 @@ func (_c *PropertyCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *PropertyCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Property.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.PropertyUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *PropertyCreateBulk) OnConflict(opts ...sql.ConflictOption) *PropertyUpsertBulk {
+	_c.conflict = opts
+	return &PropertyUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Property.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *PropertyCreateBulk) OnConflictColumns(columns ...string) *PropertyUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &PropertyUpsertBulk{
+		create: _c,
+	}
+}
+
+// PropertyUpsertBulk is the builder for "upsert"-ing
+// a bulk of Property nodes.
+type PropertyUpsertBulk struct {
+	create *PropertyCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Property.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(property.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *PropertyUpsertBulk) UpdateNewValues() *PropertyUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(property.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(property.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Property.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *PropertyUpsertBulk) Ignore() *PropertyUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *PropertyUpsertBulk) DoNothing() *PropertyUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the PropertyCreateBulk.OnConflict
+// documentation for more info.
+func (u *PropertyUpsertBulk) Update(set func(*PropertyUpsert)) *PropertyUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&PropertyUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *PropertyUpsertBulk) SetUpdatedAt(v time.Time) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateUpdatedAt() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *PropertyUpsertBulk) SetName(v string) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateName() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetAddress sets the "address" field.
+func (u *PropertyUpsertBulk) SetAddress(v string) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetAddress(v)
+	})
+}
+
+// UpdateAddress sets the "address" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateAddress() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateAddress()
+	})
+}
+
+// SetStreet sets the "street" field.
+func (u *PropertyUpsertBulk) SetStreet(v string) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetStreet(v)
+	})
+}
+
+// UpdateStreet sets the "street" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateStreet() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateStreet()
+	})
+}
+
+// ClearStreet clears the value of the "street" field.
+func (u *PropertyUpsertBulk) ClearStreet() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearStreet()
+	})
+}
+
+// SetLga sets the "lga" field.
+func (u *PropertyUpsertBulk) SetLga(v string) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetLga(v)
+	})
+}
+
+// UpdateLga sets the "lga" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateLga() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateLga()
+	})
+}
+
+// ClearLga clears the value of the "lga" field.
+func (u *PropertyUpsertBulk) ClearLga() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearLga()
+	})
+}
+
+// SetCountry sets the "country" field.
+func (u *PropertyUpsertBulk) SetCountry(v string) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetCountry(v)
+	})
+}
+
+// UpdateCountry sets the "country" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateCountry() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateCountry()
+	})
+}
+
+// ClearCountry clears the value of the "country" field.
+func (u *PropertyUpsertBulk) ClearCountry() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearCountry()
+	})
+}
+
+// SetGeolocation sets the "geolocation" field.
+func (u *PropertyUpsertBulk) SetGeolocation(v string) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetGeolocation(v)
+	})
+}
+
+// UpdateGeolocation sets the "geolocation" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateGeolocation() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateGeolocation()
+	})
+}
+
+// ClearGeolocation clears the value of the "geolocation" field.
+func (u *PropertyUpsertBulk) ClearGeolocation() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearGeolocation()
+	})
+}
+
+// SetLandSize sets the "land_size" field.
+func (u *PropertyUpsertBulk) SetLandSize(v float64) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetLandSize(v)
+	})
+}
+
+// AddLandSize adds v to the "land_size" field.
+func (u *PropertyUpsertBulk) AddLandSize(v float64) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.AddLandSize(v)
+	})
+}
+
+// UpdateLandSize sets the "land_size" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateLandSize() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateLandSize()
+	})
+}
+
+// ClearLandSize clears the value of the "land_size" field.
+func (u *PropertyUpsertBulk) ClearLandSize() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearLandSize()
+	})
+}
+
+// SetLandSizeUnit sets the "land_size_unit" field.
+func (u *PropertyUpsertBulk) SetLandSizeUnit(v property.LandSizeUnit) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetLandSizeUnit(v)
+	})
+}
+
+// UpdateLandSizeUnit sets the "land_size_unit" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateLandSizeUnit() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateLandSizeUnit()
+	})
+}
+
+// ClearLandSizeUnit clears the value of the "land_size_unit" field.
+func (u *PropertyUpsertBulk) ClearLandSizeUnit() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearLandSizeUnit()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *PropertyUpsertBulk) SetDescription(v string) *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *PropertyUpsertBulk) UpdateDescription() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *PropertyUpsertBulk) ClearDescription() *PropertyUpsertBulk {
+	return u.Update(func(s *PropertyUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// Exec executes the query.
+func (u *PropertyUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the PropertyCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for PropertyCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *PropertyUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

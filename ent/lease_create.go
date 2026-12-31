@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/agent"
@@ -24,6 +26,7 @@ type LeaseCreate struct {
 	config
 	mutation *LeaseMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -314,6 +317,7 @@ func (_c *LeaseCreate) createSpec() (*Lease, *sqlgraph.CreateSpec) {
 		_node = &Lease{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(lease.Table, sqlgraph.NewFieldSpec(lease.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -433,11 +437,449 @@ func (_c *LeaseCreate) createSpec() (*Lease, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Lease.Create().
+//		SetCreatedAt(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.LeaseUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *LeaseCreate) OnConflict(opts ...sql.ConflictOption) *LeaseUpsertOne {
+	_c.conflict = opts
+	return &LeaseUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Lease.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *LeaseCreate) OnConflictColumns(columns ...string) *LeaseUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &LeaseUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// LeaseUpsertOne is the builder for "upsert"-ing
+	//  one Lease node.
+	LeaseUpsertOne struct {
+		create *LeaseCreate
+	}
+
+	// LeaseUpsert is the "OnConflict" setter.
+	LeaseUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *LeaseUpsert) SetUpdatedAt(v time.Time) *LeaseUpsert {
+	u.Set(lease.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdateUpdatedAt() *LeaseUpsert {
+	u.SetExcluded(lease.FieldUpdatedAt)
+	return u
+}
+
+// SetUnitID sets the "unit_id" field.
+func (u *LeaseUpsert) SetUnitID(v uuid.UUID) *LeaseUpsert {
+	u.Set(lease.FieldUnitID, v)
+	return u
+}
+
+// UpdateUnitID sets the "unit_id" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdateUnitID() *LeaseUpsert {
+	u.SetExcluded(lease.FieldUnitID)
+	return u
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *LeaseUpsert) SetPropertyID(v uuid.UUID) *LeaseUpsert {
+	u.Set(lease.FieldPropertyID, v)
+	return u
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdatePropertyID() *LeaseUpsert {
+	u.SetExcluded(lease.FieldPropertyID)
+	return u
+}
+
+// SetUserID sets the "user_id" field.
+func (u *LeaseUpsert) SetUserID(v uuid.UUID) *LeaseUpsert {
+	u.Set(lease.FieldUserID, v)
+	return u
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdateUserID() *LeaseUpsert {
+	u.SetExcluded(lease.FieldUserID)
+	return u
+}
+
+// SetAgentID sets the "agent_id" field.
+func (u *LeaseUpsert) SetAgentID(v uuid.UUID) *LeaseUpsert {
+	u.Set(lease.FieldAgentID, v)
+	return u
+}
+
+// UpdateAgentID sets the "agent_id" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdateAgentID() *LeaseUpsert {
+	u.SetExcluded(lease.FieldAgentID)
+	return u
+}
+
+// ClearAgentID clears the value of the "agent_id" field.
+func (u *LeaseUpsert) ClearAgentID() *LeaseUpsert {
+	u.SetNull(lease.FieldAgentID)
+	return u
+}
+
+// SetEntryDate sets the "entry_date" field.
+func (u *LeaseUpsert) SetEntryDate(v time.Time) *LeaseUpsert {
+	u.Set(lease.FieldEntryDate, v)
+	return u
+}
+
+// UpdateEntryDate sets the "entry_date" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdateEntryDate() *LeaseUpsert {
+	u.SetExcluded(lease.FieldEntryDate)
+	return u
+}
+
+// ClearEntryDate clears the value of the "entry_date" field.
+func (u *LeaseUpsert) ClearEntryDate() *LeaseUpsert {
+	u.SetNull(lease.FieldEntryDate)
+	return u
+}
+
+// SetStartDate sets the "start_date" field.
+func (u *LeaseUpsert) SetStartDate(v time.Time) *LeaseUpsert {
+	u.Set(lease.FieldStartDate, v)
+	return u
+}
+
+// UpdateStartDate sets the "start_date" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdateStartDate() *LeaseUpsert {
+	u.SetExcluded(lease.FieldStartDate)
+	return u
+}
+
+// SetEndDate sets the "end_date" field.
+func (u *LeaseUpsert) SetEndDate(v time.Time) *LeaseUpsert {
+	u.Set(lease.FieldEndDate, v)
+	return u
+}
+
+// UpdateEndDate sets the "end_date" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdateEndDate() *LeaseUpsert {
+	u.SetExcluded(lease.FieldEndDate)
+	return u
+}
+
+// SetTerminationDate sets the "termination_date" field.
+func (u *LeaseUpsert) SetTerminationDate(v time.Time) *LeaseUpsert {
+	u.Set(lease.FieldTerminationDate, v)
+	return u
+}
+
+// UpdateTerminationDate sets the "termination_date" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdateTerminationDate() *LeaseUpsert {
+	u.SetExcluded(lease.FieldTerminationDate)
+	return u
+}
+
+// ClearTerminationDate clears the value of the "termination_date" field.
+func (u *LeaseUpsert) ClearTerminationDate() *LeaseUpsert {
+	u.SetNull(lease.FieldTerminationDate)
+	return u
+}
+
+// SetActive sets the "active" field.
+func (u *LeaseUpsert) SetActive(v bool) *LeaseUpsert {
+	u.Set(lease.FieldActive, v)
+	return u
+}
+
+// UpdateActive sets the "active" field to the value that was provided on create.
+func (u *LeaseUpsert) UpdateActive() *LeaseUpsert {
+	u.SetExcluded(lease.FieldActive)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.Lease.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(lease.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *LeaseUpsertOne) UpdateNewValues() *LeaseUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(lease.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(lease.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Lease.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *LeaseUpsertOne) Ignore() *LeaseUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *LeaseUpsertOne) DoNothing() *LeaseUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the LeaseCreate.OnConflict
+// documentation for more info.
+func (u *LeaseUpsertOne) Update(set func(*LeaseUpsert)) *LeaseUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&LeaseUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *LeaseUpsertOne) SetUpdatedAt(v time.Time) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdateUpdatedAt() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUnitID sets the "unit_id" field.
+func (u *LeaseUpsertOne) SetUnitID(v uuid.UUID) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetUnitID(v)
+	})
+}
+
+// UpdateUnitID sets the "unit_id" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdateUnitID() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateUnitID()
+	})
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *LeaseUpsertOne) SetPropertyID(v uuid.UUID) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdatePropertyID() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetUserID sets the "user_id" field.
+func (u *LeaseUpsertOne) SetUserID(v uuid.UUID) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetUserID(v)
+	})
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdateUserID() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateUserID()
+	})
+}
+
+// SetAgentID sets the "agent_id" field.
+func (u *LeaseUpsertOne) SetAgentID(v uuid.UUID) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetAgentID(v)
+	})
+}
+
+// UpdateAgentID sets the "agent_id" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdateAgentID() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateAgentID()
+	})
+}
+
+// ClearAgentID clears the value of the "agent_id" field.
+func (u *LeaseUpsertOne) ClearAgentID() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.ClearAgentID()
+	})
+}
+
+// SetEntryDate sets the "entry_date" field.
+func (u *LeaseUpsertOne) SetEntryDate(v time.Time) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetEntryDate(v)
+	})
+}
+
+// UpdateEntryDate sets the "entry_date" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdateEntryDate() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateEntryDate()
+	})
+}
+
+// ClearEntryDate clears the value of the "entry_date" field.
+func (u *LeaseUpsertOne) ClearEntryDate() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.ClearEntryDate()
+	})
+}
+
+// SetStartDate sets the "start_date" field.
+func (u *LeaseUpsertOne) SetStartDate(v time.Time) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetStartDate(v)
+	})
+}
+
+// UpdateStartDate sets the "start_date" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdateStartDate() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateStartDate()
+	})
+}
+
+// SetEndDate sets the "end_date" field.
+func (u *LeaseUpsertOne) SetEndDate(v time.Time) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetEndDate(v)
+	})
+}
+
+// UpdateEndDate sets the "end_date" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdateEndDate() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateEndDate()
+	})
+}
+
+// SetTerminationDate sets the "termination_date" field.
+func (u *LeaseUpsertOne) SetTerminationDate(v time.Time) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetTerminationDate(v)
+	})
+}
+
+// UpdateTerminationDate sets the "termination_date" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdateTerminationDate() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateTerminationDate()
+	})
+}
+
+// ClearTerminationDate clears the value of the "termination_date" field.
+func (u *LeaseUpsertOne) ClearTerminationDate() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.ClearTerminationDate()
+	})
+}
+
+// SetActive sets the "active" field.
+func (u *LeaseUpsertOne) SetActive(v bool) *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetActive(v)
+	})
+}
+
+// UpdateActive sets the "active" field to the value that was provided on create.
+func (u *LeaseUpsertOne) UpdateActive() *LeaseUpsertOne {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateActive()
+	})
+}
+
+// Exec executes the query.
+func (u *LeaseUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for LeaseCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *LeaseUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *LeaseUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: LeaseUpsertOne.ID is not supported by MySQL driver. Use LeaseUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *LeaseUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // LeaseCreateBulk is the builder for creating many Lease entities in bulk.
 type LeaseCreateBulk struct {
 	config
 	err      error
 	builders []*LeaseCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Lease entities in the database.
@@ -467,6 +909,7 @@ func (_c *LeaseCreateBulk) Save(ctx context.Context) ([]*Lease, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -513,6 +956,284 @@ func (_c *LeaseCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *LeaseCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Lease.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.LeaseUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *LeaseCreateBulk) OnConflict(opts ...sql.ConflictOption) *LeaseUpsertBulk {
+	_c.conflict = opts
+	return &LeaseUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Lease.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *LeaseCreateBulk) OnConflictColumns(columns ...string) *LeaseUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &LeaseUpsertBulk{
+		create: _c,
+	}
+}
+
+// LeaseUpsertBulk is the builder for "upsert"-ing
+// a bulk of Lease nodes.
+type LeaseUpsertBulk struct {
+	create *LeaseCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Lease.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(lease.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *LeaseUpsertBulk) UpdateNewValues() *LeaseUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(lease.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(lease.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Lease.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *LeaseUpsertBulk) Ignore() *LeaseUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *LeaseUpsertBulk) DoNothing() *LeaseUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the LeaseCreateBulk.OnConflict
+// documentation for more info.
+func (u *LeaseUpsertBulk) Update(set func(*LeaseUpsert)) *LeaseUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&LeaseUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *LeaseUpsertBulk) SetUpdatedAt(v time.Time) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdateUpdatedAt() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUnitID sets the "unit_id" field.
+func (u *LeaseUpsertBulk) SetUnitID(v uuid.UUID) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetUnitID(v)
+	})
+}
+
+// UpdateUnitID sets the "unit_id" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdateUnitID() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateUnitID()
+	})
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *LeaseUpsertBulk) SetPropertyID(v uuid.UUID) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdatePropertyID() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetUserID sets the "user_id" field.
+func (u *LeaseUpsertBulk) SetUserID(v uuid.UUID) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetUserID(v)
+	})
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdateUserID() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateUserID()
+	})
+}
+
+// SetAgentID sets the "agent_id" field.
+func (u *LeaseUpsertBulk) SetAgentID(v uuid.UUID) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetAgentID(v)
+	})
+}
+
+// UpdateAgentID sets the "agent_id" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdateAgentID() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateAgentID()
+	})
+}
+
+// ClearAgentID clears the value of the "agent_id" field.
+func (u *LeaseUpsertBulk) ClearAgentID() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.ClearAgentID()
+	})
+}
+
+// SetEntryDate sets the "entry_date" field.
+func (u *LeaseUpsertBulk) SetEntryDate(v time.Time) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetEntryDate(v)
+	})
+}
+
+// UpdateEntryDate sets the "entry_date" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdateEntryDate() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateEntryDate()
+	})
+}
+
+// ClearEntryDate clears the value of the "entry_date" field.
+func (u *LeaseUpsertBulk) ClearEntryDate() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.ClearEntryDate()
+	})
+}
+
+// SetStartDate sets the "start_date" field.
+func (u *LeaseUpsertBulk) SetStartDate(v time.Time) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetStartDate(v)
+	})
+}
+
+// UpdateStartDate sets the "start_date" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdateStartDate() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateStartDate()
+	})
+}
+
+// SetEndDate sets the "end_date" field.
+func (u *LeaseUpsertBulk) SetEndDate(v time.Time) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetEndDate(v)
+	})
+}
+
+// UpdateEndDate sets the "end_date" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdateEndDate() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateEndDate()
+	})
+}
+
+// SetTerminationDate sets the "termination_date" field.
+func (u *LeaseUpsertBulk) SetTerminationDate(v time.Time) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetTerminationDate(v)
+	})
+}
+
+// UpdateTerminationDate sets the "termination_date" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdateTerminationDate() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateTerminationDate()
+	})
+}
+
+// ClearTerminationDate clears the value of the "termination_date" field.
+func (u *LeaseUpsertBulk) ClearTerminationDate() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.ClearTerminationDate()
+	})
+}
+
+// SetActive sets the "active" field.
+func (u *LeaseUpsertBulk) SetActive(v bool) *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.SetActive(v)
+	})
+}
+
+// UpdateActive sets the "active" field to the value that was provided on create.
+func (u *LeaseUpsertBulk) UpdateActive() *LeaseUpsertBulk {
+	return u.Update(func(s *LeaseUpsert) {
+		s.UpdateActive()
+	})
+}
+
+// Exec executes the query.
+func (u *LeaseUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the LeaseCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for LeaseCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *LeaseUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

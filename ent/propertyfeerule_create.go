@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/feetype"
@@ -23,6 +25,7 @@ type PropertyFeeRuleCreate struct {
 	config
 	mutation *PropertyFeeRuleMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetPropertyID sets the "property_id" field.
@@ -327,6 +330,7 @@ func (_c *PropertyFeeRuleCreate) createSpec() (*PropertyFeeRule, *sqlgraph.Creat
 		_node = &PropertyFeeRule{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(propertyfeerule.Table, sqlgraph.NewFieldSpec(propertyfeerule.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -438,11 +442,514 @@ func (_c *PropertyFeeRuleCreate) createSpec() (*PropertyFeeRule, *sqlgraph.Creat
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.PropertyFeeRule.Create().
+//		SetPropertyID(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.PropertyFeeRuleUpsert) {
+//			SetPropertyID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *PropertyFeeRuleCreate) OnConflict(opts ...sql.ConflictOption) *PropertyFeeRuleUpsertOne {
+	_c.conflict = opts
+	return &PropertyFeeRuleUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.PropertyFeeRule.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *PropertyFeeRuleCreate) OnConflictColumns(columns ...string) *PropertyFeeRuleUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &PropertyFeeRuleUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// PropertyFeeRuleUpsertOne is the builder for "upsert"-ing
+	//  one PropertyFeeRule node.
+	PropertyFeeRuleUpsertOne struct {
+		create *PropertyFeeRuleCreate
+	}
+
+	// PropertyFeeRuleUpsert is the "OnConflict" setter.
+	PropertyFeeRuleUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetPropertyID sets the "property_id" field.
+func (u *PropertyFeeRuleUpsert) SetPropertyID(v uuid.UUID) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldPropertyID, v)
+	return u
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdatePropertyID() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldPropertyID)
+	return u
+}
+
+// SetStructureID sets the "structure_id" field.
+func (u *PropertyFeeRuleUpsert) SetStructureID(v uuid.UUID) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldStructureID, v)
+	return u
+}
+
+// UpdateStructureID sets the "structure_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateStructureID() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldStructureID)
+	return u
+}
+
+// ClearStructureID clears the value of the "structure_id" field.
+func (u *PropertyFeeRuleUpsert) ClearStructureID() *PropertyFeeRuleUpsert {
+	u.SetNull(propertyfeerule.FieldStructureID)
+	return u
+}
+
+// SetUnitID sets the "unit_id" field.
+func (u *PropertyFeeRuleUpsert) SetUnitID(v uuid.UUID) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldUnitID, v)
+	return u
+}
+
+// UpdateUnitID sets the "unit_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateUnitID() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldUnitID)
+	return u
+}
+
+// ClearUnitID clears the value of the "unit_id" field.
+func (u *PropertyFeeRuleUpsert) ClearUnitID() *PropertyFeeRuleUpsert {
+	u.SetNull(propertyfeerule.FieldUnitID)
+	return u
+}
+
+// SetFeeTypeID sets the "fee_type_id" field.
+func (u *PropertyFeeRuleUpsert) SetFeeTypeID(v uuid.UUID) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldFeeTypeID, v)
+	return u
+}
+
+// UpdateFeeTypeID sets the "fee_type_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateFeeTypeID() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldFeeTypeID)
+	return u
+}
+
+// SetAmount sets the "amount" field.
+func (u *PropertyFeeRuleUpsert) SetAmount(v float64) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldAmount, v)
+	return u
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateAmount() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldAmount)
+	return u
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *PropertyFeeRuleUpsert) AddAmount(v float64) *PropertyFeeRuleUpsert {
+	u.Add(propertyfeerule.FieldAmount, v)
+	return u
+}
+
+// SetCurrency sets the "currency" field.
+func (u *PropertyFeeRuleUpsert) SetCurrency(v string) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldCurrency, v)
+	return u
+}
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateCurrency() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldCurrency)
+	return u
+}
+
+// SetCalculationMethod sets the "calculation_method" field.
+func (u *PropertyFeeRuleUpsert) SetCalculationMethod(v propertyfeerule.CalculationMethod) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldCalculationMethod, v)
+	return u
+}
+
+// UpdateCalculationMethod sets the "calculation_method" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateCalculationMethod() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldCalculationMethod)
+	return u
+}
+
+// SetBillingFrequency sets the "billing_frequency" field.
+func (u *PropertyFeeRuleUpsert) SetBillingFrequency(v propertyfeerule.BillingFrequency) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldBillingFrequency, v)
+	return u
+}
+
+// UpdateBillingFrequency sets the "billing_frequency" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateBillingFrequency() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldBillingFrequency)
+	return u
+}
+
+// SetApplicationBasis sets the "application_basis" field.
+func (u *PropertyFeeRuleUpsert) SetApplicationBasis(v propertyfeerule.ApplicationBasis) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldApplicationBasis, v)
+	return u
+}
+
+// UpdateApplicationBasis sets the "application_basis" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateApplicationBasis() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldApplicationBasis)
+	return u
+}
+
+// SetEffectiveFrom sets the "effective_from" field.
+func (u *PropertyFeeRuleUpsert) SetEffectiveFrom(v time.Time) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldEffectiveFrom, v)
+	return u
+}
+
+// UpdateEffectiveFrom sets the "effective_from" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateEffectiveFrom() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldEffectiveFrom)
+	return u
+}
+
+// SetEffectiveTo sets the "effective_to" field.
+func (u *PropertyFeeRuleUpsert) SetEffectiveTo(v time.Time) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldEffectiveTo, v)
+	return u
+}
+
+// UpdateEffectiveTo sets the "effective_to" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateEffectiveTo() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldEffectiveTo)
+	return u
+}
+
+// ClearEffectiveTo clears the value of the "effective_to" field.
+func (u *PropertyFeeRuleUpsert) ClearEffectiveTo() *PropertyFeeRuleUpsert {
+	u.SetNull(propertyfeerule.FieldEffectiveTo)
+	return u
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *PropertyFeeRuleUpsert) SetIsActive(v bool) *PropertyFeeRuleUpsert {
+	u.Set(propertyfeerule.FieldIsActive, v)
+	return u
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsert) UpdateIsActive() *PropertyFeeRuleUpsert {
+	u.SetExcluded(propertyfeerule.FieldIsActive)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.PropertyFeeRule.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(propertyfeerule.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *PropertyFeeRuleUpsertOne) UpdateNewValues() *PropertyFeeRuleUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(propertyfeerule.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(propertyfeerule.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.PropertyFeeRule.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *PropertyFeeRuleUpsertOne) Ignore() *PropertyFeeRuleUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *PropertyFeeRuleUpsertOne) DoNothing() *PropertyFeeRuleUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the PropertyFeeRuleCreate.OnConflict
+// documentation for more info.
+func (u *PropertyFeeRuleUpsertOne) Update(set func(*PropertyFeeRuleUpsert)) *PropertyFeeRuleUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&PropertyFeeRuleUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *PropertyFeeRuleUpsertOne) SetPropertyID(v uuid.UUID) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdatePropertyID() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetStructureID sets the "structure_id" field.
+func (u *PropertyFeeRuleUpsertOne) SetStructureID(v uuid.UUID) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetStructureID(v)
+	})
+}
+
+// UpdateStructureID sets the "structure_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateStructureID() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateStructureID()
+	})
+}
+
+// ClearStructureID clears the value of the "structure_id" field.
+func (u *PropertyFeeRuleUpsertOne) ClearStructureID() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.ClearStructureID()
+	})
+}
+
+// SetUnitID sets the "unit_id" field.
+func (u *PropertyFeeRuleUpsertOne) SetUnitID(v uuid.UUID) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetUnitID(v)
+	})
+}
+
+// UpdateUnitID sets the "unit_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateUnitID() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateUnitID()
+	})
+}
+
+// ClearUnitID clears the value of the "unit_id" field.
+func (u *PropertyFeeRuleUpsertOne) ClearUnitID() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.ClearUnitID()
+	})
+}
+
+// SetFeeTypeID sets the "fee_type_id" field.
+func (u *PropertyFeeRuleUpsertOne) SetFeeTypeID(v uuid.UUID) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetFeeTypeID(v)
+	})
+}
+
+// UpdateFeeTypeID sets the "fee_type_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateFeeTypeID() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateFeeTypeID()
+	})
+}
+
+// SetAmount sets the "amount" field.
+func (u *PropertyFeeRuleUpsertOne) SetAmount(v float64) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetAmount(v)
+	})
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *PropertyFeeRuleUpsertOne) AddAmount(v float64) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.AddAmount(v)
+	})
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateAmount() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateAmount()
+	})
+}
+
+// SetCurrency sets the "currency" field.
+func (u *PropertyFeeRuleUpsertOne) SetCurrency(v string) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetCurrency(v)
+	})
+}
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateCurrency() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateCurrency()
+	})
+}
+
+// SetCalculationMethod sets the "calculation_method" field.
+func (u *PropertyFeeRuleUpsertOne) SetCalculationMethod(v propertyfeerule.CalculationMethod) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetCalculationMethod(v)
+	})
+}
+
+// UpdateCalculationMethod sets the "calculation_method" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateCalculationMethod() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateCalculationMethod()
+	})
+}
+
+// SetBillingFrequency sets the "billing_frequency" field.
+func (u *PropertyFeeRuleUpsertOne) SetBillingFrequency(v propertyfeerule.BillingFrequency) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetBillingFrequency(v)
+	})
+}
+
+// UpdateBillingFrequency sets the "billing_frequency" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateBillingFrequency() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateBillingFrequency()
+	})
+}
+
+// SetApplicationBasis sets the "application_basis" field.
+func (u *PropertyFeeRuleUpsertOne) SetApplicationBasis(v propertyfeerule.ApplicationBasis) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetApplicationBasis(v)
+	})
+}
+
+// UpdateApplicationBasis sets the "application_basis" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateApplicationBasis() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateApplicationBasis()
+	})
+}
+
+// SetEffectiveFrom sets the "effective_from" field.
+func (u *PropertyFeeRuleUpsertOne) SetEffectiveFrom(v time.Time) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetEffectiveFrom(v)
+	})
+}
+
+// UpdateEffectiveFrom sets the "effective_from" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateEffectiveFrom() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateEffectiveFrom()
+	})
+}
+
+// SetEffectiveTo sets the "effective_to" field.
+func (u *PropertyFeeRuleUpsertOne) SetEffectiveTo(v time.Time) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetEffectiveTo(v)
+	})
+}
+
+// UpdateEffectiveTo sets the "effective_to" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateEffectiveTo() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateEffectiveTo()
+	})
+}
+
+// ClearEffectiveTo clears the value of the "effective_to" field.
+func (u *PropertyFeeRuleUpsertOne) ClearEffectiveTo() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.ClearEffectiveTo()
+	})
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *PropertyFeeRuleUpsertOne) SetIsActive(v bool) *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetIsActive(v)
+	})
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertOne) UpdateIsActive() *PropertyFeeRuleUpsertOne {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateIsActive()
+	})
+}
+
+// Exec executes the query.
+func (u *PropertyFeeRuleUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for PropertyFeeRuleCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *PropertyFeeRuleUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *PropertyFeeRuleUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: PropertyFeeRuleUpsertOne.ID is not supported by MySQL driver. Use PropertyFeeRuleUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *PropertyFeeRuleUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // PropertyFeeRuleCreateBulk is the builder for creating many PropertyFeeRule entities in bulk.
 type PropertyFeeRuleCreateBulk struct {
 	config
 	err      error
 	builders []*PropertyFeeRuleCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the PropertyFeeRule entities in the database.
@@ -472,6 +979,7 @@ func (_c *PropertyFeeRuleCreateBulk) Save(ctx context.Context) ([]*PropertyFeeRu
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -518,6 +1026,319 @@ func (_c *PropertyFeeRuleCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *PropertyFeeRuleCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.PropertyFeeRule.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.PropertyFeeRuleUpsert) {
+//			SetPropertyID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *PropertyFeeRuleCreateBulk) OnConflict(opts ...sql.ConflictOption) *PropertyFeeRuleUpsertBulk {
+	_c.conflict = opts
+	return &PropertyFeeRuleUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.PropertyFeeRule.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *PropertyFeeRuleCreateBulk) OnConflictColumns(columns ...string) *PropertyFeeRuleUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &PropertyFeeRuleUpsertBulk{
+		create: _c,
+	}
+}
+
+// PropertyFeeRuleUpsertBulk is the builder for "upsert"-ing
+// a bulk of PropertyFeeRule nodes.
+type PropertyFeeRuleUpsertBulk struct {
+	create *PropertyFeeRuleCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.PropertyFeeRule.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(propertyfeerule.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *PropertyFeeRuleUpsertBulk) UpdateNewValues() *PropertyFeeRuleUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(propertyfeerule.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(propertyfeerule.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.PropertyFeeRule.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *PropertyFeeRuleUpsertBulk) Ignore() *PropertyFeeRuleUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *PropertyFeeRuleUpsertBulk) DoNothing() *PropertyFeeRuleUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the PropertyFeeRuleCreateBulk.OnConflict
+// documentation for more info.
+func (u *PropertyFeeRuleUpsertBulk) Update(set func(*PropertyFeeRuleUpsert)) *PropertyFeeRuleUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&PropertyFeeRuleUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *PropertyFeeRuleUpsertBulk) SetPropertyID(v uuid.UUID) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdatePropertyID() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetStructureID sets the "structure_id" field.
+func (u *PropertyFeeRuleUpsertBulk) SetStructureID(v uuid.UUID) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetStructureID(v)
+	})
+}
+
+// UpdateStructureID sets the "structure_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateStructureID() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateStructureID()
+	})
+}
+
+// ClearStructureID clears the value of the "structure_id" field.
+func (u *PropertyFeeRuleUpsertBulk) ClearStructureID() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.ClearStructureID()
+	})
+}
+
+// SetUnitID sets the "unit_id" field.
+func (u *PropertyFeeRuleUpsertBulk) SetUnitID(v uuid.UUID) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetUnitID(v)
+	})
+}
+
+// UpdateUnitID sets the "unit_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateUnitID() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateUnitID()
+	})
+}
+
+// ClearUnitID clears the value of the "unit_id" field.
+func (u *PropertyFeeRuleUpsertBulk) ClearUnitID() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.ClearUnitID()
+	})
+}
+
+// SetFeeTypeID sets the "fee_type_id" field.
+func (u *PropertyFeeRuleUpsertBulk) SetFeeTypeID(v uuid.UUID) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetFeeTypeID(v)
+	})
+}
+
+// UpdateFeeTypeID sets the "fee_type_id" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateFeeTypeID() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateFeeTypeID()
+	})
+}
+
+// SetAmount sets the "amount" field.
+func (u *PropertyFeeRuleUpsertBulk) SetAmount(v float64) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetAmount(v)
+	})
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *PropertyFeeRuleUpsertBulk) AddAmount(v float64) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.AddAmount(v)
+	})
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateAmount() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateAmount()
+	})
+}
+
+// SetCurrency sets the "currency" field.
+func (u *PropertyFeeRuleUpsertBulk) SetCurrency(v string) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetCurrency(v)
+	})
+}
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateCurrency() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateCurrency()
+	})
+}
+
+// SetCalculationMethod sets the "calculation_method" field.
+func (u *PropertyFeeRuleUpsertBulk) SetCalculationMethod(v propertyfeerule.CalculationMethod) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetCalculationMethod(v)
+	})
+}
+
+// UpdateCalculationMethod sets the "calculation_method" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateCalculationMethod() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateCalculationMethod()
+	})
+}
+
+// SetBillingFrequency sets the "billing_frequency" field.
+func (u *PropertyFeeRuleUpsertBulk) SetBillingFrequency(v propertyfeerule.BillingFrequency) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetBillingFrequency(v)
+	})
+}
+
+// UpdateBillingFrequency sets the "billing_frequency" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateBillingFrequency() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateBillingFrequency()
+	})
+}
+
+// SetApplicationBasis sets the "application_basis" field.
+func (u *PropertyFeeRuleUpsertBulk) SetApplicationBasis(v propertyfeerule.ApplicationBasis) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetApplicationBasis(v)
+	})
+}
+
+// UpdateApplicationBasis sets the "application_basis" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateApplicationBasis() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateApplicationBasis()
+	})
+}
+
+// SetEffectiveFrom sets the "effective_from" field.
+func (u *PropertyFeeRuleUpsertBulk) SetEffectiveFrom(v time.Time) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetEffectiveFrom(v)
+	})
+}
+
+// UpdateEffectiveFrom sets the "effective_from" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateEffectiveFrom() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateEffectiveFrom()
+	})
+}
+
+// SetEffectiveTo sets the "effective_to" field.
+func (u *PropertyFeeRuleUpsertBulk) SetEffectiveTo(v time.Time) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetEffectiveTo(v)
+	})
+}
+
+// UpdateEffectiveTo sets the "effective_to" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateEffectiveTo() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateEffectiveTo()
+	})
+}
+
+// ClearEffectiveTo clears the value of the "effective_to" field.
+func (u *PropertyFeeRuleUpsertBulk) ClearEffectiveTo() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.ClearEffectiveTo()
+	})
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *PropertyFeeRuleUpsertBulk) SetIsActive(v bool) *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.SetIsActive(v)
+	})
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *PropertyFeeRuleUpsertBulk) UpdateIsActive() *PropertyFeeRuleUpsertBulk {
+	return u.Update(func(s *PropertyFeeRuleUpsert) {
+		s.UpdateIsActive()
+	})
+}
+
+// Exec executes the query.
+func (u *PropertyFeeRuleUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the PropertyFeeRuleCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for PropertyFeeRuleCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *PropertyFeeRuleUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

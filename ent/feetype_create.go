@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/feetype"
@@ -19,6 +21,7 @@ type FeeTypeCreate struct {
 	config
 	mutation *FeeTypeMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetName sets the "name" field.
@@ -201,6 +204,7 @@ func (_c *FeeTypeCreate) createSpec() (*FeeType, *sqlgraph.CreateSpec) {
 		_node = &FeeType{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(feetype.Table, sqlgraph.NewFieldSpec(feetype.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -244,11 +248,290 @@ func (_c *FeeTypeCreate) createSpec() (*FeeType, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.FeeType.Create().
+//		SetName(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.FeeTypeUpsert) {
+//			SetName(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *FeeTypeCreate) OnConflict(opts ...sql.ConflictOption) *FeeTypeUpsertOne {
+	_c.conflict = opts
+	return &FeeTypeUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.FeeType.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *FeeTypeCreate) OnConflictColumns(columns ...string) *FeeTypeUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &FeeTypeUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// FeeTypeUpsertOne is the builder for "upsert"-ing
+	//  one FeeType node.
+	FeeTypeUpsertOne struct {
+		create *FeeTypeCreate
+	}
+
+	// FeeTypeUpsert is the "OnConflict" setter.
+	FeeTypeUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetName sets the "name" field.
+func (u *FeeTypeUpsert) SetName(v string) *FeeTypeUpsert {
+	u.Set(feetype.FieldName, v)
+	return u
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *FeeTypeUpsert) UpdateName() *FeeTypeUpsert {
+	u.SetExcluded(feetype.FieldName)
+	return u
+}
+
+// SetCode sets the "code" field.
+func (u *FeeTypeUpsert) SetCode(v string) *FeeTypeUpsert {
+	u.Set(feetype.FieldCode, v)
+	return u
+}
+
+// UpdateCode sets the "code" field to the value that was provided on create.
+func (u *FeeTypeUpsert) UpdateCode() *FeeTypeUpsert {
+	u.SetExcluded(feetype.FieldCode)
+	return u
+}
+
+// SetCategory sets the "category" field.
+func (u *FeeTypeUpsert) SetCategory(v string) *FeeTypeUpsert {
+	u.Set(feetype.FieldCategory, v)
+	return u
+}
+
+// UpdateCategory sets the "category" field to the value that was provided on create.
+func (u *FeeTypeUpsert) UpdateCategory() *FeeTypeUpsert {
+	u.SetExcluded(feetype.FieldCategory)
+	return u
+}
+
+// SetDescription sets the "description" field.
+func (u *FeeTypeUpsert) SetDescription(v string) *FeeTypeUpsert {
+	u.Set(feetype.FieldDescription, v)
+	return u
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *FeeTypeUpsert) UpdateDescription() *FeeTypeUpsert {
+	u.SetExcluded(feetype.FieldDescription)
+	return u
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *FeeTypeUpsert) ClearDescription() *FeeTypeUpsert {
+	u.SetNull(feetype.FieldDescription)
+	return u
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *FeeTypeUpsert) SetIsActive(v bool) *FeeTypeUpsert {
+	u.Set(feetype.FieldIsActive, v)
+	return u
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *FeeTypeUpsert) UpdateIsActive() *FeeTypeUpsert {
+	u.SetExcluded(feetype.FieldIsActive)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.FeeType.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(feetype.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *FeeTypeUpsertOne) UpdateNewValues() *FeeTypeUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(feetype.FieldID)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.FeeType.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *FeeTypeUpsertOne) Ignore() *FeeTypeUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *FeeTypeUpsertOne) DoNothing() *FeeTypeUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the FeeTypeCreate.OnConflict
+// documentation for more info.
+func (u *FeeTypeUpsertOne) Update(set func(*FeeTypeUpsert)) *FeeTypeUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&FeeTypeUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetName sets the "name" field.
+func (u *FeeTypeUpsertOne) SetName(v string) *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *FeeTypeUpsertOne) UpdateName() *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetCode sets the "code" field.
+func (u *FeeTypeUpsertOne) SetCode(v string) *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetCode(v)
+	})
+}
+
+// UpdateCode sets the "code" field to the value that was provided on create.
+func (u *FeeTypeUpsertOne) UpdateCode() *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateCode()
+	})
+}
+
+// SetCategory sets the "category" field.
+func (u *FeeTypeUpsertOne) SetCategory(v string) *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetCategory(v)
+	})
+}
+
+// UpdateCategory sets the "category" field to the value that was provided on create.
+func (u *FeeTypeUpsertOne) UpdateCategory() *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateCategory()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *FeeTypeUpsertOne) SetDescription(v string) *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *FeeTypeUpsertOne) UpdateDescription() *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *FeeTypeUpsertOne) ClearDescription() *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *FeeTypeUpsertOne) SetIsActive(v bool) *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetIsActive(v)
+	})
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *FeeTypeUpsertOne) UpdateIsActive() *FeeTypeUpsertOne {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateIsActive()
+	})
+}
+
+// Exec executes the query.
+func (u *FeeTypeUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for FeeTypeCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *FeeTypeUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *FeeTypeUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: FeeTypeUpsertOne.ID is not supported by MySQL driver. Use FeeTypeUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *FeeTypeUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // FeeTypeCreateBulk is the builder for creating many FeeType entities in bulk.
 type FeeTypeCreateBulk struct {
 	config
 	err      error
 	builders []*FeeTypeCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the FeeType entities in the database.
@@ -278,6 +561,7 @@ func (_c *FeeTypeCreateBulk) Save(ctx context.Context) ([]*FeeType, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -324,6 +608,197 @@ func (_c *FeeTypeCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *FeeTypeCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.FeeType.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.FeeTypeUpsert) {
+//			SetName(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *FeeTypeCreateBulk) OnConflict(opts ...sql.ConflictOption) *FeeTypeUpsertBulk {
+	_c.conflict = opts
+	return &FeeTypeUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.FeeType.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *FeeTypeCreateBulk) OnConflictColumns(columns ...string) *FeeTypeUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &FeeTypeUpsertBulk{
+		create: _c,
+	}
+}
+
+// FeeTypeUpsertBulk is the builder for "upsert"-ing
+// a bulk of FeeType nodes.
+type FeeTypeUpsertBulk struct {
+	create *FeeTypeCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.FeeType.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(feetype.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *FeeTypeUpsertBulk) UpdateNewValues() *FeeTypeUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(feetype.FieldID)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.FeeType.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *FeeTypeUpsertBulk) Ignore() *FeeTypeUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *FeeTypeUpsertBulk) DoNothing() *FeeTypeUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the FeeTypeCreateBulk.OnConflict
+// documentation for more info.
+func (u *FeeTypeUpsertBulk) Update(set func(*FeeTypeUpsert)) *FeeTypeUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&FeeTypeUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetName sets the "name" field.
+func (u *FeeTypeUpsertBulk) SetName(v string) *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *FeeTypeUpsertBulk) UpdateName() *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateName()
+	})
+}
+
+// SetCode sets the "code" field.
+func (u *FeeTypeUpsertBulk) SetCode(v string) *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetCode(v)
+	})
+}
+
+// UpdateCode sets the "code" field to the value that was provided on create.
+func (u *FeeTypeUpsertBulk) UpdateCode() *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateCode()
+	})
+}
+
+// SetCategory sets the "category" field.
+func (u *FeeTypeUpsertBulk) SetCategory(v string) *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetCategory(v)
+	})
+}
+
+// UpdateCategory sets the "category" field to the value that was provided on create.
+func (u *FeeTypeUpsertBulk) UpdateCategory() *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateCategory()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *FeeTypeUpsertBulk) SetDescription(v string) *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *FeeTypeUpsertBulk) UpdateDescription() *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// ClearDescription clears the value of the "description" field.
+func (u *FeeTypeUpsertBulk) ClearDescription() *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.ClearDescription()
+	})
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *FeeTypeUpsertBulk) SetIsActive(v bool) *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.SetIsActive(v)
+	})
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *FeeTypeUpsertBulk) UpdateIsActive() *FeeTypeUpsertBulk {
+	return u.Update(func(s *FeeTypeUpsert) {
+		s.UpdateIsActive()
+	})
+}
+
+// Exec executes the query.
+func (u *FeeTypeUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the FeeTypeCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for FeeTypeCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *FeeTypeUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

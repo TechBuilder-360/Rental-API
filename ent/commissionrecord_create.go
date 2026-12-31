@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/agent"
@@ -22,6 +24,7 @@ type CommissionRecordCreate struct {
 	config
 	mutation *CommissionRecordMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCommissionRuleID sets the "commission_rule_id" field.
@@ -247,6 +250,7 @@ func (_c *CommissionRecordCreate) createSpec() (*CommissionRecord, *sqlgraph.Cre
 		_node = &CommissionRecord{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(commissionrecord.Table, sqlgraph.NewFieldSpec(commissionrecord.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -325,11 +329,394 @@ func (_c *CommissionRecordCreate) createSpec() (*CommissionRecord, *sqlgraph.Cre
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.CommissionRecord.Create().
+//		SetCommissionRuleID(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.CommissionRecordUpsert) {
+//			SetCommissionRuleID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *CommissionRecordCreate) OnConflict(opts ...sql.ConflictOption) *CommissionRecordUpsertOne {
+	_c.conflict = opts
+	return &CommissionRecordUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.CommissionRecord.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *CommissionRecordCreate) OnConflictColumns(columns ...string) *CommissionRecordUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &CommissionRecordUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// CommissionRecordUpsertOne is the builder for "upsert"-ing
+	//  one CommissionRecord node.
+	CommissionRecordUpsertOne struct {
+		create *CommissionRecordCreate
+	}
+
+	// CommissionRecordUpsert is the "OnConflict" setter.
+	CommissionRecordUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetCommissionRuleID sets the "commission_rule_id" field.
+func (u *CommissionRecordUpsert) SetCommissionRuleID(v uuid.UUID) *CommissionRecordUpsert {
+	u.Set(commissionrecord.FieldCommissionRuleID, v)
+	return u
+}
+
+// UpdateCommissionRuleID sets the "commission_rule_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsert) UpdateCommissionRuleID() *CommissionRecordUpsert {
+	u.SetExcluded(commissionrecord.FieldCommissionRuleID)
+	return u
+}
+
+// SetAgentID sets the "agent_id" field.
+func (u *CommissionRecordUpsert) SetAgentID(v uuid.UUID) *CommissionRecordUpsert {
+	u.Set(commissionrecord.FieldAgentID, v)
+	return u
+}
+
+// UpdateAgentID sets the "agent_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsert) UpdateAgentID() *CommissionRecordUpsert {
+	u.SetExcluded(commissionrecord.FieldAgentID)
+	return u
+}
+
+// SetPaymentID sets the "payment_id" field.
+func (u *CommissionRecordUpsert) SetPaymentID(v uuid.UUID) *CommissionRecordUpsert {
+	u.Set(commissionrecord.FieldPaymentID, v)
+	return u
+}
+
+// UpdatePaymentID sets the "payment_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsert) UpdatePaymentID() *CommissionRecordUpsert {
+	u.SetExcluded(commissionrecord.FieldPaymentID)
+	return u
+}
+
+// ClearPaymentID clears the value of the "payment_id" field.
+func (u *CommissionRecordUpsert) ClearPaymentID() *CommissionRecordUpsert {
+	u.SetNull(commissionrecord.FieldPaymentID)
+	return u
+}
+
+// SetLeaseID sets the "lease_id" field.
+func (u *CommissionRecordUpsert) SetLeaseID(v uuid.UUID) *CommissionRecordUpsert {
+	u.Set(commissionrecord.FieldLeaseID, v)
+	return u
+}
+
+// UpdateLeaseID sets the "lease_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsert) UpdateLeaseID() *CommissionRecordUpsert {
+	u.SetExcluded(commissionrecord.FieldLeaseID)
+	return u
+}
+
+// SetAmount sets the "amount" field.
+func (u *CommissionRecordUpsert) SetAmount(v float64) *CommissionRecordUpsert {
+	u.Set(commissionrecord.FieldAmount, v)
+	return u
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *CommissionRecordUpsert) UpdateAmount() *CommissionRecordUpsert {
+	u.SetExcluded(commissionrecord.FieldAmount)
+	return u
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *CommissionRecordUpsert) AddAmount(v float64) *CommissionRecordUpsert {
+	u.Add(commissionrecord.FieldAmount, v)
+	return u
+}
+
+// SetStatus sets the "status" field.
+func (u *CommissionRecordUpsert) SetStatus(v commissionrecord.Status) *CommissionRecordUpsert {
+	u.Set(commissionrecord.FieldStatus, v)
+	return u
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *CommissionRecordUpsert) UpdateStatus() *CommissionRecordUpsert {
+	u.SetExcluded(commissionrecord.FieldStatus)
+	return u
+}
+
+// SetEarnedAt sets the "earned_at" field.
+func (u *CommissionRecordUpsert) SetEarnedAt(v time.Time) *CommissionRecordUpsert {
+	u.Set(commissionrecord.FieldEarnedAt, v)
+	return u
+}
+
+// UpdateEarnedAt sets the "earned_at" field to the value that was provided on create.
+func (u *CommissionRecordUpsert) UpdateEarnedAt() *CommissionRecordUpsert {
+	u.SetExcluded(commissionrecord.FieldEarnedAt)
+	return u
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (u *CommissionRecordUpsert) SetPaidAt(v time.Time) *CommissionRecordUpsert {
+	u.Set(commissionrecord.FieldPaidAt, v)
+	return u
+}
+
+// UpdatePaidAt sets the "paid_at" field to the value that was provided on create.
+func (u *CommissionRecordUpsert) UpdatePaidAt() *CommissionRecordUpsert {
+	u.SetExcluded(commissionrecord.FieldPaidAt)
+	return u
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (u *CommissionRecordUpsert) ClearPaidAt() *CommissionRecordUpsert {
+	u.SetNull(commissionrecord.FieldPaidAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.CommissionRecord.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(commissionrecord.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *CommissionRecordUpsertOne) UpdateNewValues() *CommissionRecordUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(commissionrecord.FieldID)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.CommissionRecord.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *CommissionRecordUpsertOne) Ignore() *CommissionRecordUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *CommissionRecordUpsertOne) DoNothing() *CommissionRecordUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the CommissionRecordCreate.OnConflict
+// documentation for more info.
+func (u *CommissionRecordUpsertOne) Update(set func(*CommissionRecordUpsert)) *CommissionRecordUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&CommissionRecordUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetCommissionRuleID sets the "commission_rule_id" field.
+func (u *CommissionRecordUpsertOne) SetCommissionRuleID(v uuid.UUID) *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetCommissionRuleID(v)
+	})
+}
+
+// UpdateCommissionRuleID sets the "commission_rule_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsertOne) UpdateCommissionRuleID() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateCommissionRuleID()
+	})
+}
+
+// SetAgentID sets the "agent_id" field.
+func (u *CommissionRecordUpsertOne) SetAgentID(v uuid.UUID) *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetAgentID(v)
+	})
+}
+
+// UpdateAgentID sets the "agent_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsertOne) UpdateAgentID() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateAgentID()
+	})
+}
+
+// SetPaymentID sets the "payment_id" field.
+func (u *CommissionRecordUpsertOne) SetPaymentID(v uuid.UUID) *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetPaymentID(v)
+	})
+}
+
+// UpdatePaymentID sets the "payment_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsertOne) UpdatePaymentID() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdatePaymentID()
+	})
+}
+
+// ClearPaymentID clears the value of the "payment_id" field.
+func (u *CommissionRecordUpsertOne) ClearPaymentID() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.ClearPaymentID()
+	})
+}
+
+// SetLeaseID sets the "lease_id" field.
+func (u *CommissionRecordUpsertOne) SetLeaseID(v uuid.UUID) *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetLeaseID(v)
+	})
+}
+
+// UpdateLeaseID sets the "lease_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsertOne) UpdateLeaseID() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateLeaseID()
+	})
+}
+
+// SetAmount sets the "amount" field.
+func (u *CommissionRecordUpsertOne) SetAmount(v float64) *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetAmount(v)
+	})
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *CommissionRecordUpsertOne) AddAmount(v float64) *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.AddAmount(v)
+	})
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *CommissionRecordUpsertOne) UpdateAmount() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateAmount()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *CommissionRecordUpsertOne) SetStatus(v commissionrecord.Status) *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *CommissionRecordUpsertOne) UpdateStatus() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetEarnedAt sets the "earned_at" field.
+func (u *CommissionRecordUpsertOne) SetEarnedAt(v time.Time) *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetEarnedAt(v)
+	})
+}
+
+// UpdateEarnedAt sets the "earned_at" field to the value that was provided on create.
+func (u *CommissionRecordUpsertOne) UpdateEarnedAt() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateEarnedAt()
+	})
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (u *CommissionRecordUpsertOne) SetPaidAt(v time.Time) *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetPaidAt(v)
+	})
+}
+
+// UpdatePaidAt sets the "paid_at" field to the value that was provided on create.
+func (u *CommissionRecordUpsertOne) UpdatePaidAt() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdatePaidAt()
+	})
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (u *CommissionRecordUpsertOne) ClearPaidAt() *CommissionRecordUpsertOne {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.ClearPaidAt()
+	})
+}
+
+// Exec executes the query.
+func (u *CommissionRecordUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for CommissionRecordCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *CommissionRecordUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *CommissionRecordUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: CommissionRecordUpsertOne.ID is not supported by MySQL driver. Use CommissionRecordUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *CommissionRecordUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // CommissionRecordCreateBulk is the builder for creating many CommissionRecord entities in bulk.
 type CommissionRecordCreateBulk struct {
 	config
 	err      error
 	builders []*CommissionRecordCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the CommissionRecord entities in the database.
@@ -359,6 +746,7 @@ func (_c *CommissionRecordCreateBulk) Save(ctx context.Context) ([]*CommissionRe
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -405,6 +793,253 @@ func (_c *CommissionRecordCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *CommissionRecordCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.CommissionRecord.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.CommissionRecordUpsert) {
+//			SetCommissionRuleID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *CommissionRecordCreateBulk) OnConflict(opts ...sql.ConflictOption) *CommissionRecordUpsertBulk {
+	_c.conflict = opts
+	return &CommissionRecordUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.CommissionRecord.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *CommissionRecordCreateBulk) OnConflictColumns(columns ...string) *CommissionRecordUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &CommissionRecordUpsertBulk{
+		create: _c,
+	}
+}
+
+// CommissionRecordUpsertBulk is the builder for "upsert"-ing
+// a bulk of CommissionRecord nodes.
+type CommissionRecordUpsertBulk struct {
+	create *CommissionRecordCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.CommissionRecord.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(commissionrecord.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *CommissionRecordUpsertBulk) UpdateNewValues() *CommissionRecordUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(commissionrecord.FieldID)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.CommissionRecord.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *CommissionRecordUpsertBulk) Ignore() *CommissionRecordUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *CommissionRecordUpsertBulk) DoNothing() *CommissionRecordUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the CommissionRecordCreateBulk.OnConflict
+// documentation for more info.
+func (u *CommissionRecordUpsertBulk) Update(set func(*CommissionRecordUpsert)) *CommissionRecordUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&CommissionRecordUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetCommissionRuleID sets the "commission_rule_id" field.
+func (u *CommissionRecordUpsertBulk) SetCommissionRuleID(v uuid.UUID) *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetCommissionRuleID(v)
+	})
+}
+
+// UpdateCommissionRuleID sets the "commission_rule_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsertBulk) UpdateCommissionRuleID() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateCommissionRuleID()
+	})
+}
+
+// SetAgentID sets the "agent_id" field.
+func (u *CommissionRecordUpsertBulk) SetAgentID(v uuid.UUID) *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetAgentID(v)
+	})
+}
+
+// UpdateAgentID sets the "agent_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsertBulk) UpdateAgentID() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateAgentID()
+	})
+}
+
+// SetPaymentID sets the "payment_id" field.
+func (u *CommissionRecordUpsertBulk) SetPaymentID(v uuid.UUID) *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetPaymentID(v)
+	})
+}
+
+// UpdatePaymentID sets the "payment_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsertBulk) UpdatePaymentID() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdatePaymentID()
+	})
+}
+
+// ClearPaymentID clears the value of the "payment_id" field.
+func (u *CommissionRecordUpsertBulk) ClearPaymentID() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.ClearPaymentID()
+	})
+}
+
+// SetLeaseID sets the "lease_id" field.
+func (u *CommissionRecordUpsertBulk) SetLeaseID(v uuid.UUID) *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetLeaseID(v)
+	})
+}
+
+// UpdateLeaseID sets the "lease_id" field to the value that was provided on create.
+func (u *CommissionRecordUpsertBulk) UpdateLeaseID() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateLeaseID()
+	})
+}
+
+// SetAmount sets the "amount" field.
+func (u *CommissionRecordUpsertBulk) SetAmount(v float64) *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetAmount(v)
+	})
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *CommissionRecordUpsertBulk) AddAmount(v float64) *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.AddAmount(v)
+	})
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *CommissionRecordUpsertBulk) UpdateAmount() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateAmount()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *CommissionRecordUpsertBulk) SetStatus(v commissionrecord.Status) *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *CommissionRecordUpsertBulk) UpdateStatus() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetEarnedAt sets the "earned_at" field.
+func (u *CommissionRecordUpsertBulk) SetEarnedAt(v time.Time) *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetEarnedAt(v)
+	})
+}
+
+// UpdateEarnedAt sets the "earned_at" field to the value that was provided on create.
+func (u *CommissionRecordUpsertBulk) UpdateEarnedAt() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdateEarnedAt()
+	})
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (u *CommissionRecordUpsertBulk) SetPaidAt(v time.Time) *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.SetPaidAt(v)
+	})
+}
+
+// UpdatePaidAt sets the "paid_at" field to the value that was provided on create.
+func (u *CommissionRecordUpsertBulk) UpdatePaidAt() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.UpdatePaidAt()
+	})
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (u *CommissionRecordUpsertBulk) ClearPaidAt() *CommissionRecordUpsertBulk {
+	return u.Update(func(s *CommissionRecordUpsert) {
+		s.ClearPaidAt()
+	})
+}
+
+// Exec executes the query.
+func (u *CommissionRecordUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the CommissionRecordCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for CommissionRecordCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *CommissionRecordUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/property"
@@ -21,6 +23,7 @@ type PropertyManagerCreate struct {
 	config
 	mutation *PropertyManagerMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -201,6 +204,7 @@ func (_c *PropertyManagerCreate) createSpec() (*PropertyManager, *sqlgraph.Creat
 		_node = &PropertyManager{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(propertymanager.Table, sqlgraph.NewFieldSpec(propertymanager.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -254,11 +258,254 @@ func (_c *PropertyManagerCreate) createSpec() (*PropertyManager, *sqlgraph.Creat
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.PropertyManager.Create().
+//		SetCreatedAt(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.PropertyManagerUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *PropertyManagerCreate) OnConflict(opts ...sql.ConflictOption) *PropertyManagerUpsertOne {
+	_c.conflict = opts
+	return &PropertyManagerUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.PropertyManager.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *PropertyManagerCreate) OnConflictColumns(columns ...string) *PropertyManagerUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &PropertyManagerUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// PropertyManagerUpsertOne is the builder for "upsert"-ing
+	//  one PropertyManager node.
+	PropertyManagerUpsertOne struct {
+		create *PropertyManagerCreate
+	}
+
+	// PropertyManagerUpsert is the "OnConflict" setter.
+	PropertyManagerUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *PropertyManagerUpsert) SetUpdatedAt(v time.Time) *PropertyManagerUpsert {
+	u.Set(propertymanager.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *PropertyManagerUpsert) UpdateUpdatedAt() *PropertyManagerUpsert {
+	u.SetExcluded(propertymanager.FieldUpdatedAt)
+	return u
+}
+
+// SetUserID sets the "user_id" field.
+func (u *PropertyManagerUpsert) SetUserID(v uuid.UUID) *PropertyManagerUpsert {
+	u.Set(propertymanager.FieldUserID, v)
+	return u
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *PropertyManagerUpsert) UpdateUserID() *PropertyManagerUpsert {
+	u.SetExcluded(propertymanager.FieldUserID)
+	return u
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *PropertyManagerUpsert) SetPropertyID(v uuid.UUID) *PropertyManagerUpsert {
+	u.Set(propertymanager.FieldPropertyID, v)
+	return u
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *PropertyManagerUpsert) UpdatePropertyID() *PropertyManagerUpsert {
+	u.SetExcluded(propertymanager.FieldPropertyID)
+	return u
+}
+
+// SetRole sets the "role" field.
+func (u *PropertyManagerUpsert) SetRole(v propertymanager.Role) *PropertyManagerUpsert {
+	u.Set(propertymanager.FieldRole, v)
+	return u
+}
+
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *PropertyManagerUpsert) UpdateRole() *PropertyManagerUpsert {
+	u.SetExcluded(propertymanager.FieldRole)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.PropertyManager.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(propertymanager.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *PropertyManagerUpsertOne) UpdateNewValues() *PropertyManagerUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(propertymanager.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(propertymanager.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.PropertyManager.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *PropertyManagerUpsertOne) Ignore() *PropertyManagerUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *PropertyManagerUpsertOne) DoNothing() *PropertyManagerUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the PropertyManagerCreate.OnConflict
+// documentation for more info.
+func (u *PropertyManagerUpsertOne) Update(set func(*PropertyManagerUpsert)) *PropertyManagerUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&PropertyManagerUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *PropertyManagerUpsertOne) SetUpdatedAt(v time.Time) *PropertyManagerUpsertOne {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *PropertyManagerUpsertOne) UpdateUpdatedAt() *PropertyManagerUpsertOne {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserID sets the "user_id" field.
+func (u *PropertyManagerUpsertOne) SetUserID(v uuid.UUID) *PropertyManagerUpsertOne {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.SetUserID(v)
+	})
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *PropertyManagerUpsertOne) UpdateUserID() *PropertyManagerUpsertOne {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.UpdateUserID()
+	})
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *PropertyManagerUpsertOne) SetPropertyID(v uuid.UUID) *PropertyManagerUpsertOne {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *PropertyManagerUpsertOne) UpdatePropertyID() *PropertyManagerUpsertOne {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetRole sets the "role" field.
+func (u *PropertyManagerUpsertOne) SetRole(v propertymanager.Role) *PropertyManagerUpsertOne {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.SetRole(v)
+	})
+}
+
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *PropertyManagerUpsertOne) UpdateRole() *PropertyManagerUpsertOne {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.UpdateRole()
+	})
+}
+
+// Exec executes the query.
+func (u *PropertyManagerUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for PropertyManagerCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *PropertyManagerUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *PropertyManagerUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: PropertyManagerUpsertOne.ID is not supported by MySQL driver. Use PropertyManagerUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *PropertyManagerUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // PropertyManagerCreateBulk is the builder for creating many PropertyManager entities in bulk.
 type PropertyManagerCreateBulk struct {
 	config
 	err      error
 	builders []*PropertyManagerCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the PropertyManager entities in the database.
@@ -288,6 +535,7 @@ func (_c *PropertyManagerCreateBulk) Save(ctx context.Context) ([]*PropertyManag
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -334,6 +582,179 @@ func (_c *PropertyManagerCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *PropertyManagerCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.PropertyManager.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.PropertyManagerUpsert) {
+//			SetCreatedAt(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *PropertyManagerCreateBulk) OnConflict(opts ...sql.ConflictOption) *PropertyManagerUpsertBulk {
+	_c.conflict = opts
+	return &PropertyManagerUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.PropertyManager.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *PropertyManagerCreateBulk) OnConflictColumns(columns ...string) *PropertyManagerUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &PropertyManagerUpsertBulk{
+		create: _c,
+	}
+}
+
+// PropertyManagerUpsertBulk is the builder for "upsert"-ing
+// a bulk of PropertyManager nodes.
+type PropertyManagerUpsertBulk struct {
+	create *PropertyManagerCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.PropertyManager.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(propertymanager.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *PropertyManagerUpsertBulk) UpdateNewValues() *PropertyManagerUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(propertymanager.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(propertymanager.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.PropertyManager.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *PropertyManagerUpsertBulk) Ignore() *PropertyManagerUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *PropertyManagerUpsertBulk) DoNothing() *PropertyManagerUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the PropertyManagerCreateBulk.OnConflict
+// documentation for more info.
+func (u *PropertyManagerUpsertBulk) Update(set func(*PropertyManagerUpsert)) *PropertyManagerUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&PropertyManagerUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *PropertyManagerUpsertBulk) SetUpdatedAt(v time.Time) *PropertyManagerUpsertBulk {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *PropertyManagerUpsertBulk) UpdateUpdatedAt() *PropertyManagerUpsertBulk {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserID sets the "user_id" field.
+func (u *PropertyManagerUpsertBulk) SetUserID(v uuid.UUID) *PropertyManagerUpsertBulk {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.SetUserID(v)
+	})
+}
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *PropertyManagerUpsertBulk) UpdateUserID() *PropertyManagerUpsertBulk {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.UpdateUserID()
+	})
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *PropertyManagerUpsertBulk) SetPropertyID(v uuid.UUID) *PropertyManagerUpsertBulk {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *PropertyManagerUpsertBulk) UpdatePropertyID() *PropertyManagerUpsertBulk {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetRole sets the "role" field.
+func (u *PropertyManagerUpsertBulk) SetRole(v propertymanager.Role) *PropertyManagerUpsertBulk {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.SetRole(v)
+	})
+}
+
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *PropertyManagerUpsertBulk) UpdateRole() *PropertyManagerUpsertBulk {
+	return u.Update(func(s *PropertyManagerUpsert) {
+		s.UpdateRole()
+	})
+}
+
+// Exec executes the query.
+func (u *PropertyManagerUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the PropertyManagerCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for PropertyManagerCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *PropertyManagerUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

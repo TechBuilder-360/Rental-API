@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/TechBuilder-360/Rental-API/ent/agent"
@@ -22,6 +24,7 @@ type AgentCommissionRuleCreate struct {
 	config
 	mutation *AgentCommissionRuleMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetPropertyID sets the "property_id" field.
@@ -308,6 +311,7 @@ func (_c *AgentCommissionRuleCreate) createSpec() (*AgentCommissionRule, *sqlgra
 		_node = &AgentCommissionRule{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(agentcommissionrule.Table, sqlgraph.NewFieldSpec(agentcommissionrule.FieldID, field.TypeUUID))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
@@ -401,11 +405,449 @@ func (_c *AgentCommissionRuleCreate) createSpec() (*AgentCommissionRule, *sqlgra
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.AgentCommissionRule.Create().
+//		SetPropertyID(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.AgentCommissionRuleUpsert) {
+//			SetPropertyID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *AgentCommissionRuleCreate) OnConflict(opts ...sql.ConflictOption) *AgentCommissionRuleUpsertOne {
+	_c.conflict = opts
+	return &AgentCommissionRuleUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.AgentCommissionRule.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *AgentCommissionRuleCreate) OnConflictColumns(columns ...string) *AgentCommissionRuleUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &AgentCommissionRuleUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// AgentCommissionRuleUpsertOne is the builder for "upsert"-ing
+	//  one AgentCommissionRule node.
+	AgentCommissionRuleUpsertOne struct {
+		create *AgentCommissionRuleCreate
+	}
+
+	// AgentCommissionRuleUpsert is the "OnConflict" setter.
+	AgentCommissionRuleUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetPropertyID sets the "property_id" field.
+func (u *AgentCommissionRuleUpsert) SetPropertyID(v uuid.UUID) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldPropertyID, v)
+	return u
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdatePropertyID() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldPropertyID)
+	return u
+}
+
+// SetAgentID sets the "agent_id" field.
+func (u *AgentCommissionRuleUpsert) SetAgentID(v uuid.UUID) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldAgentID, v)
+	return u
+}
+
+// UpdateAgentID sets the "agent_id" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdateAgentID() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldAgentID)
+	return u
+}
+
+// SetCalculationMethod sets the "calculation_method" field.
+func (u *AgentCommissionRuleUpsert) SetCalculationMethod(v agentcommissionrule.CalculationMethod) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldCalculationMethod, v)
+	return u
+}
+
+// UpdateCalculationMethod sets the "calculation_method" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdateCalculationMethod() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldCalculationMethod)
+	return u
+}
+
+// SetAmount sets the "amount" field.
+func (u *AgentCommissionRuleUpsert) SetAmount(v float64) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldAmount, v)
+	return u
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdateAmount() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldAmount)
+	return u
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *AgentCommissionRuleUpsert) AddAmount(v float64) *AgentCommissionRuleUpsert {
+	u.Add(agentcommissionrule.FieldAmount, v)
+	return u
+}
+
+// SetCommissionTrigger sets the "commission_trigger" field.
+func (u *AgentCommissionRuleUpsert) SetCommissionTrigger(v agentcommissionrule.CommissionTrigger) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldCommissionTrigger, v)
+	return u
+}
+
+// UpdateCommissionTrigger sets the "commission_trigger" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdateCommissionTrigger() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldCommissionTrigger)
+	return u
+}
+
+// SetPercentageBasis sets the "percentage_basis" field.
+func (u *AgentCommissionRuleUpsert) SetPercentageBasis(v agentcommissionrule.PercentageBasis) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldPercentageBasis, v)
+	return u
+}
+
+// UpdatePercentageBasis sets the "percentage_basis" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdatePercentageBasis() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldPercentageBasis)
+	return u
+}
+
+// ClearPercentageBasis clears the value of the "percentage_basis" field.
+func (u *AgentCommissionRuleUpsert) ClearPercentageBasis() *AgentCommissionRuleUpsert {
+	u.SetNull(agentcommissionrule.FieldPercentageBasis)
+	return u
+}
+
+// SetCurrency sets the "currency" field.
+func (u *AgentCommissionRuleUpsert) SetCurrency(v string) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldCurrency, v)
+	return u
+}
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdateCurrency() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldCurrency)
+	return u
+}
+
+// SetEffectiveFrom sets the "effective_from" field.
+func (u *AgentCommissionRuleUpsert) SetEffectiveFrom(v time.Time) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldEffectiveFrom, v)
+	return u
+}
+
+// UpdateEffectiveFrom sets the "effective_from" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdateEffectiveFrom() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldEffectiveFrom)
+	return u
+}
+
+// SetEffectiveTo sets the "effective_to" field.
+func (u *AgentCommissionRuleUpsert) SetEffectiveTo(v time.Time) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldEffectiveTo, v)
+	return u
+}
+
+// UpdateEffectiveTo sets the "effective_to" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdateEffectiveTo() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldEffectiveTo)
+	return u
+}
+
+// ClearEffectiveTo clears the value of the "effective_to" field.
+func (u *AgentCommissionRuleUpsert) ClearEffectiveTo() *AgentCommissionRuleUpsert {
+	u.SetNull(agentcommissionrule.FieldEffectiveTo)
+	return u
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *AgentCommissionRuleUpsert) SetIsActive(v bool) *AgentCommissionRuleUpsert {
+	u.Set(agentcommissionrule.FieldIsActive, v)
+	return u
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsert) UpdateIsActive() *AgentCommissionRuleUpsert {
+	u.SetExcluded(agentcommissionrule.FieldIsActive)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.AgentCommissionRule.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(agentcommissionrule.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *AgentCommissionRuleUpsertOne) UpdateNewValues() *AgentCommissionRuleUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(agentcommissionrule.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(agentcommissionrule.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.AgentCommissionRule.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *AgentCommissionRuleUpsertOne) Ignore() *AgentCommissionRuleUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *AgentCommissionRuleUpsertOne) DoNothing() *AgentCommissionRuleUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the AgentCommissionRuleCreate.OnConflict
+// documentation for more info.
+func (u *AgentCommissionRuleUpsertOne) Update(set func(*AgentCommissionRuleUpsert)) *AgentCommissionRuleUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&AgentCommissionRuleUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *AgentCommissionRuleUpsertOne) SetPropertyID(v uuid.UUID) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdatePropertyID() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetAgentID sets the "agent_id" field.
+func (u *AgentCommissionRuleUpsertOne) SetAgentID(v uuid.UUID) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetAgentID(v)
+	})
+}
+
+// UpdateAgentID sets the "agent_id" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdateAgentID() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateAgentID()
+	})
+}
+
+// SetCalculationMethod sets the "calculation_method" field.
+func (u *AgentCommissionRuleUpsertOne) SetCalculationMethod(v agentcommissionrule.CalculationMethod) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetCalculationMethod(v)
+	})
+}
+
+// UpdateCalculationMethod sets the "calculation_method" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdateCalculationMethod() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateCalculationMethod()
+	})
+}
+
+// SetAmount sets the "amount" field.
+func (u *AgentCommissionRuleUpsertOne) SetAmount(v float64) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetAmount(v)
+	})
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *AgentCommissionRuleUpsertOne) AddAmount(v float64) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.AddAmount(v)
+	})
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdateAmount() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateAmount()
+	})
+}
+
+// SetCommissionTrigger sets the "commission_trigger" field.
+func (u *AgentCommissionRuleUpsertOne) SetCommissionTrigger(v agentcommissionrule.CommissionTrigger) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetCommissionTrigger(v)
+	})
+}
+
+// UpdateCommissionTrigger sets the "commission_trigger" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdateCommissionTrigger() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateCommissionTrigger()
+	})
+}
+
+// SetPercentageBasis sets the "percentage_basis" field.
+func (u *AgentCommissionRuleUpsertOne) SetPercentageBasis(v agentcommissionrule.PercentageBasis) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetPercentageBasis(v)
+	})
+}
+
+// UpdatePercentageBasis sets the "percentage_basis" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdatePercentageBasis() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdatePercentageBasis()
+	})
+}
+
+// ClearPercentageBasis clears the value of the "percentage_basis" field.
+func (u *AgentCommissionRuleUpsertOne) ClearPercentageBasis() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.ClearPercentageBasis()
+	})
+}
+
+// SetCurrency sets the "currency" field.
+func (u *AgentCommissionRuleUpsertOne) SetCurrency(v string) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetCurrency(v)
+	})
+}
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdateCurrency() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateCurrency()
+	})
+}
+
+// SetEffectiveFrom sets the "effective_from" field.
+func (u *AgentCommissionRuleUpsertOne) SetEffectiveFrom(v time.Time) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetEffectiveFrom(v)
+	})
+}
+
+// UpdateEffectiveFrom sets the "effective_from" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdateEffectiveFrom() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateEffectiveFrom()
+	})
+}
+
+// SetEffectiveTo sets the "effective_to" field.
+func (u *AgentCommissionRuleUpsertOne) SetEffectiveTo(v time.Time) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetEffectiveTo(v)
+	})
+}
+
+// UpdateEffectiveTo sets the "effective_to" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdateEffectiveTo() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateEffectiveTo()
+	})
+}
+
+// ClearEffectiveTo clears the value of the "effective_to" field.
+func (u *AgentCommissionRuleUpsertOne) ClearEffectiveTo() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.ClearEffectiveTo()
+	})
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *AgentCommissionRuleUpsertOne) SetIsActive(v bool) *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetIsActive(v)
+	})
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertOne) UpdateIsActive() *AgentCommissionRuleUpsertOne {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateIsActive()
+	})
+}
+
+// Exec executes the query.
+func (u *AgentCommissionRuleUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for AgentCommissionRuleCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *AgentCommissionRuleUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *AgentCommissionRuleUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: AgentCommissionRuleUpsertOne.ID is not supported by MySQL driver. Use AgentCommissionRuleUpsertOne.Exec instead")
+	}
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *AgentCommissionRuleUpsertOne) IDX(ctx context.Context) uuid.UUID {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // AgentCommissionRuleCreateBulk is the builder for creating many AgentCommissionRule entities in bulk.
 type AgentCommissionRuleCreateBulk struct {
 	config
 	err      error
 	builders []*AgentCommissionRuleCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the AgentCommissionRule entities in the database.
@@ -435,6 +877,7 @@ func (_c *AgentCommissionRuleCreateBulk) Save(ctx context.Context) ([]*AgentComm
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -481,6 +924,284 @@ func (_c *AgentCommissionRuleCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *AgentCommissionRuleCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.AgentCommissionRule.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.AgentCommissionRuleUpsert) {
+//			SetPropertyID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *AgentCommissionRuleCreateBulk) OnConflict(opts ...sql.ConflictOption) *AgentCommissionRuleUpsertBulk {
+	_c.conflict = opts
+	return &AgentCommissionRuleUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.AgentCommissionRule.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *AgentCommissionRuleCreateBulk) OnConflictColumns(columns ...string) *AgentCommissionRuleUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &AgentCommissionRuleUpsertBulk{
+		create: _c,
+	}
+}
+
+// AgentCommissionRuleUpsertBulk is the builder for "upsert"-ing
+// a bulk of AgentCommissionRule nodes.
+type AgentCommissionRuleUpsertBulk struct {
+	create *AgentCommissionRuleCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.AgentCommissionRule.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(agentcommissionrule.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *AgentCommissionRuleUpsertBulk) UpdateNewValues() *AgentCommissionRuleUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(agentcommissionrule.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(agentcommissionrule.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.AgentCommissionRule.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *AgentCommissionRuleUpsertBulk) Ignore() *AgentCommissionRuleUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *AgentCommissionRuleUpsertBulk) DoNothing() *AgentCommissionRuleUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the AgentCommissionRuleCreateBulk.OnConflict
+// documentation for more info.
+func (u *AgentCommissionRuleUpsertBulk) Update(set func(*AgentCommissionRuleUpsert)) *AgentCommissionRuleUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&AgentCommissionRuleUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetPropertyID sets the "property_id" field.
+func (u *AgentCommissionRuleUpsertBulk) SetPropertyID(v uuid.UUID) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetPropertyID(v)
+	})
+}
+
+// UpdatePropertyID sets the "property_id" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdatePropertyID() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdatePropertyID()
+	})
+}
+
+// SetAgentID sets the "agent_id" field.
+func (u *AgentCommissionRuleUpsertBulk) SetAgentID(v uuid.UUID) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetAgentID(v)
+	})
+}
+
+// UpdateAgentID sets the "agent_id" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdateAgentID() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateAgentID()
+	})
+}
+
+// SetCalculationMethod sets the "calculation_method" field.
+func (u *AgentCommissionRuleUpsertBulk) SetCalculationMethod(v agentcommissionrule.CalculationMethod) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetCalculationMethod(v)
+	})
+}
+
+// UpdateCalculationMethod sets the "calculation_method" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdateCalculationMethod() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateCalculationMethod()
+	})
+}
+
+// SetAmount sets the "amount" field.
+func (u *AgentCommissionRuleUpsertBulk) SetAmount(v float64) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetAmount(v)
+	})
+}
+
+// AddAmount adds v to the "amount" field.
+func (u *AgentCommissionRuleUpsertBulk) AddAmount(v float64) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.AddAmount(v)
+	})
+}
+
+// UpdateAmount sets the "amount" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdateAmount() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateAmount()
+	})
+}
+
+// SetCommissionTrigger sets the "commission_trigger" field.
+func (u *AgentCommissionRuleUpsertBulk) SetCommissionTrigger(v agentcommissionrule.CommissionTrigger) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetCommissionTrigger(v)
+	})
+}
+
+// UpdateCommissionTrigger sets the "commission_trigger" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdateCommissionTrigger() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateCommissionTrigger()
+	})
+}
+
+// SetPercentageBasis sets the "percentage_basis" field.
+func (u *AgentCommissionRuleUpsertBulk) SetPercentageBasis(v agentcommissionrule.PercentageBasis) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetPercentageBasis(v)
+	})
+}
+
+// UpdatePercentageBasis sets the "percentage_basis" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdatePercentageBasis() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdatePercentageBasis()
+	})
+}
+
+// ClearPercentageBasis clears the value of the "percentage_basis" field.
+func (u *AgentCommissionRuleUpsertBulk) ClearPercentageBasis() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.ClearPercentageBasis()
+	})
+}
+
+// SetCurrency sets the "currency" field.
+func (u *AgentCommissionRuleUpsertBulk) SetCurrency(v string) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetCurrency(v)
+	})
+}
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdateCurrency() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateCurrency()
+	})
+}
+
+// SetEffectiveFrom sets the "effective_from" field.
+func (u *AgentCommissionRuleUpsertBulk) SetEffectiveFrom(v time.Time) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetEffectiveFrom(v)
+	})
+}
+
+// UpdateEffectiveFrom sets the "effective_from" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdateEffectiveFrom() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateEffectiveFrom()
+	})
+}
+
+// SetEffectiveTo sets the "effective_to" field.
+func (u *AgentCommissionRuleUpsertBulk) SetEffectiveTo(v time.Time) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetEffectiveTo(v)
+	})
+}
+
+// UpdateEffectiveTo sets the "effective_to" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdateEffectiveTo() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateEffectiveTo()
+	})
+}
+
+// ClearEffectiveTo clears the value of the "effective_to" field.
+func (u *AgentCommissionRuleUpsertBulk) ClearEffectiveTo() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.ClearEffectiveTo()
+	})
+}
+
+// SetIsActive sets the "is_active" field.
+func (u *AgentCommissionRuleUpsertBulk) SetIsActive(v bool) *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.SetIsActive(v)
+	})
+}
+
+// UpdateIsActive sets the "is_active" field to the value that was provided on create.
+func (u *AgentCommissionRuleUpsertBulk) UpdateIsActive() *AgentCommissionRuleUpsertBulk {
+	return u.Update(func(s *AgentCommissionRuleUpsert) {
+		s.UpdateIsActive()
+	})
+}
+
+// Exec executes the query.
+func (u *AgentCommissionRuleUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the AgentCommissionRuleCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for AgentCommissionRuleCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *AgentCommissionRuleUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
