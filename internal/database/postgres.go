@@ -15,16 +15,17 @@ import (
 )
 
 type postgresConfig struct {
-	Host            string        `env:"DB_HOST"`
-	Port            int           `env:"DB_PORT"`
-	User            string        `env:"DB_USER"`
-	Password        string        `env:"DB_PASSWORD"`
-	Pass            string        `env:"DB_PASS"`
-	DBName          string        `env:"DB_NAME"`
-	SSLMode         string        `env:"DB_SSL_MODE"`
-	MaxOpenConns    int           `env:"DB_MAX_OPEN_CONNS"`
-	MaxIdleConns    int           `env:"DB_MAX_IDLE_CONNS"`
-	ConnMaxLifetime time.Duration `env:"DB_CONN_MAX_LIFETIME"`
+	URL             string        `env:"DATABASE_URL"`
+	Host            string        `env:"DATABASE_HOST"`
+	Port            int           `env:"DATABASE_PORT"`
+	User            string        `env:"DATABASE_USER"`
+	Password        string        `env:"DATABASE_PASSWORD"`
+	Pass            string        `env:"DATABASE_PASS"`
+	DBName          string        `env:"DATABASE_NAME"`
+	SSLMode         string        `env:"DATABASE_SSL_MODE"`
+	MaxOpenConns    int           `env:"DATABASE_MAX_OPEN_CONNS"`
+	MaxIdleConns    int           `env:"DATABASE_MAX_IDLE_CONNS"`
+	ConnMaxLifetime time.Duration `env:"DATABASE_CONN_MAX_LIFETIME"`
 }
 
 var dbInstance *ent.Client
@@ -44,13 +45,15 @@ func initializeDB() error {
 	}
 
 	uri := fmt.Sprintf("host=%s port=%d user=%s dbname=%s password=%s sslmode=%s", conf.Host, conf.Port, conf.User, conf.DBName, conf.Password, conf.SSLMode)
+	if conf.URL != "" {
+		uri = conf.URL
+	}
+
 	client, err := ent.Open("postgres", uri)
 	if err != nil {
 		log.Panicf("failed opening connection to postgres: %v", err)
 		return err
 	}
-
-	fmt.Println("uri: " + uri)
 
 	dbInstance = client
 
