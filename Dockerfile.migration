@@ -1,3 +1,4 @@
+
 # syntax=docker/dockerfile:1
 
 ARG GO_VERSION=1.27
@@ -17,7 +18,8 @@ ARG TARGETOS=linux
 ARG TARGETARCH=amd64
 
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -trimpath -ldflags="-s -w" -o /out/migration ./cmd/migration
+    go build -trimpath -ldflags="-s -w" \
+    -o /out/migration ./cmd/migration
 
 FROM alpine:3.21 AS runtime
 
@@ -27,6 +29,12 @@ RUN apk add --no-cache ca-certificates tzdata && \
 WORKDIR /app
 
 COPY --from=builder /out/migration /usr/local/bin/migration
+
+# Copy Atlas migration files
+COPY --from=builder /src/ent/migrate/migrations \
+    /app/ent/migrate/migrations
+
+RUN chown -R app:app /app
 
 USER app
 
