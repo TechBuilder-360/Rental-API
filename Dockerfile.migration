@@ -1,7 +1,8 @@
-
 # syntax=docker/dockerfile:1
 
 ARG GO_VERSION=1.27
+
+FROM arigaio/atlas:latest-alpine AS atlas
 
 FROM golang:${GO_VERSION}-alpine AS builder
 
@@ -28,6 +29,7 @@ RUN apk add --no-cache ca-certificates tzdata && \
 
 WORKDIR /app
 
+COPY --from=atlas /atlas /usr/local/bin/atlas
 COPY --from=builder /out/migration /usr/local/bin/migration
 
 # Copy Atlas migration files
