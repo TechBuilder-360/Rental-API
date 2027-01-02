@@ -14,14 +14,14 @@ import (
 const migrationsPath = "ent/migrate/migrations"
 
 type dbConfig struct {
-	DbName     string `env:"DB_NAME"`
-	DbUser     string `env:"DB_USER"`
-	DbPassword string `env:"DB_PASSWORD"`
-	DbPass     string `env:"DB_PASS"`
-	DbHost     string `env:"DB_HOST"`
-	DbPort     uint   `env:"DB_PORT"`
-	DbSSLMode  string `env:"DB_SSL_MODE"`
-	DBSchema   string `env:"DB_SCHEMA"`
+	DbURL      string `env:"DATABASE_URL"`
+	DbName     string `env:"DATABASE_NAME"`
+	DbUser     string `env:"DATABASE_USER"`
+	DbPassword string `env:"DATABASE_PASSWORD"`
+	DbHost     string `env:"DATABASE_HOST"`
+	DbPort     uint   `env:"DATABASE_PORT"`
+	DbSSLMode  string `env:"DATABASE_SSL_MODE"`
+	DBSchema   string `env:"DATABASE_SCHEMA"`
 }
 
 func AtlasMigration() {
@@ -29,10 +29,6 @@ func AtlasMigration() {
 		DbSSLMode: "disable",
 	}
 	config.Load(conf)
-
-	if conf.DbPassword == "" {
-		conf.DbPassword = conf.DbPass
-	}
 
 	if _, err := os.Stat(migrationsPath); os.IsNotExist(err) {
 		log.Fatalf("migrations directory %q does not exist; run `atlas migrate diff initial --env local` first", migrationsPath)
@@ -58,14 +54,20 @@ func AtlasMigration() {
 	}
 
 	// Run `atlas migrate apply` on DB
-	u := &url.URL{
-		Scheme:   "postgresql",
-		User:     url.UserPassword(conf.DbUser, conf.DbPassword),
-		Host:     fmt.Sprintf("%s:%d", conf.DbHost, conf.DbPort),
-		Path:     conf.DbName,
-		RawQuery: url.Values{"sslmode": {conf.DbSSLMode}}.Encode(),
+	var uri string
+	if conf.DbURL != "" {
+		uri = conf.DbURL
+	} else {
+		u := &url.URL{
+			Scheme:   "postgresql",
+			User:     url.UserPassword(conf.DbUser, conf.DbPassword),
+			Host:     fmt.Sprintf("%s:%d", conf.DbHost, conf.DbPort),
+			Path:     conf.DbName,
+			RawQuery: url.Values{"sslmode": {conf.DbSSLMode}}.Encode(),
+		}
+		uri = u.String()
 	}
-	uri := u.String()
+
 	migrationsDir := workdir.Path("migrations")
 	dirURL := fmt.Sprintf("file://%s", migrationsDir)
 
